@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>Dim Line, bản demo giao diện</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{
+  --p:#1577C6;--onp:#fff;--pd:#0f538b;--psoft:#dcebf6;--pt:#1163a5;
+  --s:#FFC928;--ons:#111;--ssoft:#fff6da;--st:#7d6213;
+  --bg:#fff;--ink:#26303f;--mute:#5f6672;--line:#e3e4e6;--edge:#b1b4ba;--bad:#c62828;
+  --art:#0d1622;--pad:18px;
+  --font:"Baloo 2",-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid #ff8a00;outline-offset:2px}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100dvh;display:flex;flex-direction:column;background:#dfe3e8;font:500 17px/1.45 var(--font);color:var(--ink)}
+
+/* ---------- thanh demo, nằm ngoài app ---------- */
+.bar{flex:none;background:#fff;border-bottom:1px solid #cfd1d6;font:14px/1.35 -apple-system,system-ui,sans-serif;color:#1b1c1f;padding-top:env(safe-area-inset-top);transition:background .4s,color .4s}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:0 12px;border-radius:10px;background:#eeeff2;white-space:nowrap}
+.chips [aria-current=true]{background:#1b1c1f;color:#fff}
+.hint{display:flex;align-items:center;gap:10px;min-height:48px;padding:2px 12px 4px}
+.hint span{flex:1;color:#555963}
+.hint button{flex:none;min-height:44px;padding:0 12px;border:1px solid #aeb2ba;border-radius:10px;font-weight:600}
+@media(min-width:900px){.chips{justify-content:center}.hint{justify-content:center}.hint span{flex:none}}
+.dark .bar{background:#0b0b0c;color:#a9adb5;border-color:#222}
+.dark .chips button{background:#1b1c1f}
+.dark .chips [aria-current=true]{background:#4b4e55;color:#fff}
+.dark .hint span{color:#a0a4ac}
+.dark .hint button{border-color:#4b4e55}
+body.dark{background:#050505}
+
+/* ---------- khung app ---------- */
+.stage{flex:1;min-height:0;display:grid;place-items:center}
+.app{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg)}
+@media(min-width:600px){.stage{padding:16px}.app{width:390px;height:min(844px,100%);border-radius:34px;box-shadow:0 0 0 1px #0002,0 18px 50px #0003}.dark .app{box-shadow:0 0 0 1px #333}}
+#screens{position:absolute;inset:0}
+.screen{position:absolute;inset:0;overflow:hidden auto;display:flex;flex-direction:column;padding:0 var(--pad) calc(24px + env(safe-area-inset-bottom));background:var(--bg);outline:0}
+svg{flex:none}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+h1{font:800 38px/1.15 var(--font);text-wrap:balance}
+h2{font:800 22px/1.3 var(--font)}
+.mute{color:var(--mute)}
+.head{flex:none;background:var(--p);color:var(--onp);margin:0 calc(var(--pad)*-1);padding:20px var(--pad) 24px;border-radius:0 0 32px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.round{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;flex:none}
+.head .round{background:#ffffff24;margin-right:2px}
+.round:disabled{opacity:.35;cursor:default}
+.btn{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:6px 14px;border-radius:20px;background:var(--p);color:var(--onp);font-weight:700;font-size:19px;box-shadow:0 6px 0 var(--pd);margin-bottom:6px;text-align:center}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--pd)}
+.btn.alt{background:#fff;color:var(--pt);border:2px solid var(--edge);box-shadow:0 5px 0 var(--edge)}
+.btn.alt:active{box-shadow:0 1px 0 var(--edge)}
+.btn.sun{background:var(--s);color:var(--ons);box-shadow:0 6px 0 #b98a00}
+.btn.red{background:var(--bad);box-shadow:0 6px 0 #861616}
+.btn.redline{color:var(--bad)}
+.stack{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.artbox{position:relative;flex:1 0 300px;border-radius:22px;overflow:hidden;background:var(--art)}
+.artbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* 1 lần đầu */
+#intro{padding-top:0}
+#intro .head{flex:1 1 280px;min-height:240px;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+#intro .word{font:800 26px/1.2 var(--font)}
+#intro .head svg{flex:1;min-height:0;width:calc(100% + 36px);margin:0 -18px}
+#intro h1{font-size:29px;line-height:1.22;margin:22px 0 22px}
+.drawn{stroke-dasharray:100;animation:drawn 3.2s ease-out both}
+@keyframes drawn{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+
+/* 2 tối nay */
+#tonight{background:#000;color:#fff;padding-top:14px}
+#tonight .mute{color:#b4bdca}
+#tonight .line{flex:1 1 170px;min-height:130px;max-height:270px;width:calc(100% + 36px);margin:0 -18px}
+#tonight .big{font:800 50px/1.1 var(--font)}
+.mins{border:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+.mins button{min-height:68px;border-radius:16px;border:2px solid #465264;text-align:center;font-size:14px;line-height:1.15;color:#d3dae4}
+.mins b{display:block;font:800 26px/1.1 var(--font);color:#fff}
+.mins [aria-pressed=true]{background:var(--p);border-color:var(--p);color:#fff}
+
+/* 3 vẽ, ngủ ngon */
+#draw,#night{background:#000;color:#fff;padding:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#tip{position:absolute;left:30px;right:30px;top:40%;text-align:center;font-size:20px;color:#d9b56a;pointer-events:none;transition:opacity 1.2s}
+.ghost{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);min-width:150px;min-height:54px;border-radius:20px;border:2px solid #555;background:#141414;color:#b5b5b5;text-align:center;font-weight:700;transition:opacity .4s}
+.ghost.off{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+#tapnight{position:absolute;inset:0;width:100%;height:100%;cursor:default}
+#bye{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;pointer-events:none;opacity:0;font:800 34px/1.2 var(--font);color:#c99a3a}
+#bye.go{animation:bye 4.5s both}
+@keyframes bye{0%{opacity:0}25%,55%{opacity:1}100%{opacity:0}}
+
+/* 4 sáng */
+#sleep{background:var(--p);color:#fff;text-align:center;padding-top:14px}
+#sleep .mid{margin:auto 0;display:grid;justify-items:center;gap:10px;padding:20px 0}
+#sleep .when{background:var(--s);color:var(--ons);border-radius:16px;padding:8px 18px;font-weight:700;margin-top:8px}
+#sleep .btn{background:#fff;color:var(--pt)}
+#morning,#trial{gap:16px}
+#morning .head,#trial .head{padding-bottom:20px}
+.cover{position:absolute;inset:0;background:var(--s);display:grid;place-content:center;justify-items:center;gap:4px;color:var(--ons);text-align:center;font-weight:700;padding:16px;transition:transform .6s cubic-bezier(.5,0,.8,.4)}
+.cover.up{transform:translateY(-101%)}
+.pace{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:15px}
+.pace i{height:12px;border-radius:9px;background:linear-gradient(90deg,#FFC928,#FF7A59 35%,#D65DB1 65%,#3FA9F5)}
+.pace p{grid-column:1/-1;color:var(--mute)}
+
+/* 5 bộ sưu tập */
+#collection .month{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+#collection .month h2{text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal.days{margin:18px 0 6px;text-align:center;font-size:14px;color:var(--mute)}
+.night,.gap{position:relative;min-height:58px;aspect-ratio:120/176;border-radius:10px;font-size:13px;line-height:1;font-weight:700;overflow:hidden}
+.night{background:var(--art);color:#fff}
+.night img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.night span{position:absolute;left:0;top:0;padding:5px 5px 4px;background:#0d1622d0;border-radius:0 0 8px 0}
+.gap{border:2px solid var(--line);color:var(--mute);padding:4px}
+.gap.later{border-style:dashed;border-color:#eef0f2;color:#767c87}
+.adbox{display:grid;place-items:center;background:#eceef1;border:1px dashed #8b919c;color:#4b515c;font:500 15px/1.3 -apple-system,system-ui,sans-serif}
+#banner{flex:none;height:56px;margin:56px 0 0}
+.empty{text-align:center;display:grid;justify-items:center;gap:8px;padding:44px 6px 26px}
+
+/* xem lớn, ảnh tháng */
+#detail,#poster{gap:14px;padding-top:12px}
+#detail h1,#poster h1{font-size:27px}
+#detail .round,#poster .round,#settings>.top .round{background:var(--psoft);color:var(--pt)}
+.sheetart{background:var(--art);color:#fff;border-radius:22px;padding:22px 18px 18px}
+.sheetart .cal{margin-top:14px}
+.sheetart img{width:100%;display:block;border-radius:6px}
+.sheetart .cal div{aspect-ratio:120/176;display:grid;place-items:center}
+.sheetart .dot{width:5px;height:5px;border-radius:50%;background:#46556b}
+.sheetart p{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:14px;color:#c6d0dd;font-size:15px}
+
+/* 6 cài đặt */
+#settings .head{margin-bottom:8px}
+.set{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 0;border-bottom:2px solid var(--line)}
+.set>div,.set>span:nth-child(2){flex:1;min-width:0}
+.set b{display:block;font-weight:700;line-height:1.3}
+.set small{display:block;font-size:15px;line-height:1.35;color:var(--mute)}
+.ic{width:48px;height:48px;border-radius:16px;background:var(--s);color:var(--ons);display:grid;place-items:center;flex:none}
+.inp{height:50px;border:2px solid var(--edge);border-radius:16px;background:#f8f8f9;padding:0 10px;font-size:17px;font-weight:700;flex:none}
+.sw{width:60px;height:44px;position:relative;flex:none}
+.sw::before{content:"";position:absolute;inset:5px 0;border-radius:20px;background:#868c96;transition:background .18s}
+.sw::after{content:"";position:absolute;top:9px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .18s}
+.sw[aria-checked=true]::before{background:var(--p)}
+.sw[aria-checked=true]::after{left:30px}
+.note{background:var(--ssoft);border-radius:22px;padding:14px 16px;margin:18px 0}
+
+/* quảng cáo, hỏi đồng ý */
+#ad{padding:12px;background:#fff}
+#ad .adbox{flex:1;margin-top:10px;border-radius:12px;font-size:22px}
+#ad .shut{align-self:flex-end;min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--edge);font-weight:700}
+#consent{background:#e9ebee;justify-content:center;padding-top:20px}
+#consent .box{background:#fff;border-radius:22px;padding:22px 18px 16px;display:grid;gap:14px}
+#consent .set{min-height:60px;padding:4px 0}
+
+/* tấm trượt và thông báo */
+#veil{position:absolute;inset:0;background:#0d162299;display:flex;align-items:flex-end;z-index:5}
+#sheet{width:100%;max-height:88%;overflow:auto;background:#fff;border-radius:32px 32px 0 0;padding:24px var(--pad) calc(22px + env(safe-area-inset-bottom));display:grid;gap:14px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px)}}
+.share{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.share button{display:grid;justify-items:center;gap:6px;text-align:center;font-size:15px;min-height:84px}
+#toast{position:absolute;left:18px;right:18px;top:16px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 16px;text-align:center;font-weight:700;z-index:6;opacity:0;transform:translateY(-14px);transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.drawn,#sheet{animation:none}.cover,#toast{transition:none}}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Điều khiển demo">
+  <div class="chips" id="chips"></div>
+  <div class="hint"><span id="hint"></span><button id="hintBtn"></button></div>
+</nav>
+<main class="stage"><div class="app" id="app">
+<div id="screens">
+
+  <section class="screen" id="intro" tabindex="-1" aria-label="Lần đầu mở">
+    <div class="head">
+      <div class="word">Dim Line</div>
+      <svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs><linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#0f538b" stop-opacity="0"/><stop offset=".35" stop-color="#0c4678"/><stop offset=".75" stop-color="#ffc928"/><stop offset="1" stop-color="#ffc928"/></linearGradient></defs>
+        <path class="drawn" pathLength="100" d="M0 232C50 250 92 206 84 152C78 108 36 118 46 164C60 226 148 236 160 160C168 104 120 96 124 146C130 214 214 238 238 178C246 156 252 146 268 140" fill="none" stroke="url(#g1)" stroke-width="15" stroke-linecap="round"/>
+        <g transform="translate(232 62)"><g data-dom="ngoi" data-size="112"></g></g>
+      </svg>
+    </div>
+    <h1>Kéo một nét thật chậm trong lúc màn hình tối dần, sáng mai mở ra xem.</h1>
+    <div class="stack">
+      <button class="btn" data-act="trial">Thử 60 giây</button>
+      <button class="btn alt" data-go="tonight">Để tối nay</button>
+    </div>
+  </section>
+
+  <section class="screen" id="tonight" tabindex="-1" aria-label="Tối nay">
+    <div class="top"><h1>Tối nay</h1><div style="display:flex;gap:4px;margin-right:-10px">
+      <button class="round" data-go="collection" aria-label="Bộ sưu tập"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+      <button class="round" data-go="settings" aria-label="Cài đặt"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div></div>
+    <svg class="line" viewBox="0 0 390 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs><linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="390" y2="0"><stop offset="0" stop-color="#ffc928"/><stop offset=".5" stop-color="#c58a1c"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+      <path d="M66 128C110 170 150 150 148 104C146 66 108 72 114 112C122 168 204 172 212 110C216 68 178 66 182 108C190 166 270 172 278 112C282 72 246 70 250 110C258 160 320 160 390 120" fill="none" stroke="url(#g2)" stroke-width="12" stroke-linecap="round"/>
+      <g transform="translate(16 74)"><g data-dom="lim" data-size="78"></g></g>
+    </svg>
+    <div class="big" id="minBig"></div>
+    <p class="mute">rồi màn hình đen hẳn, hình cất tới sáng.</p>
+    <div class="mins" id="mins" role="group" aria-label="Số phút vẽ"></div>
+    <button class="btn" data-act="start">Bắt đầu</button>
+  </section>
+
+  <section class="screen" id="draw" tabindex="-1" aria-label="Vẽ">
+    <canvas id="pad" aria-label="Vùng vẽ"></canvas>
+    <div id="shade"></div>
+    <div id="tip">Đặt ngón tay lên đây và kéo thật chậm</div>
+    <button class="ghost off" id="endBtn" data-act="end">Kết thúc</button>
+  </section>
+
+  <section class="screen" id="night" tabindex="-1" aria-label="Ngủ ngon">
+    <button id="tapnight" data-act="tapnight" aria-label="Chạm để hiện nút thoát"></button>
+    <div id="bye"><svg width="84" height="84" viewBox="0 0 100 100" style="opacity:.6"><g data-dom="ngu" data-size="100"></g></svg>Ngủ ngon</div>
+    <button class="ghost off" id="exitBtn" data-act="exit">Thoát</button>
+  </section>
+
+  <section class="screen" id="sleep" tabindex="-1" aria-label="Hình đang ngủ">
+    <div class="mid">
+      <svg width="210" height="170" viewBox="0 0 210 170" aria-hidden="true">
+        <path d="M6 150C40 168 74 150 66 124C60 106 40 114 48 132C60 160 120 160 204 148" fill="none" stroke="#0c4678" stroke-width="13" stroke-linecap="round"/>
+        <g transform="translate(52 10)"><g data-dom="ngu" data-size="122"></g></g>
+      </svg>
+      <h1>Hình đang ngủ</h1>
+      <p>Nét vẽ tối nay đã cất xong.</p>
+      <div class="when" id="wakeAt"></div>
+    </div>
+    <button class="btn" data-go="collection">Xem các đêm trước</button>
+  </section>
+
+  <section class="screen" id="morning" tabindex="-1" aria-label="Buổi sáng">
+    <div class="head"><div>Chủ nhật, 20 tháng 12</div><h1 id="mTitle">Chào buổi sáng</h1></div>
+    <div class="artbox"><canvas id="mCanvas" role="img" aria-label="Hình vẽ đêm qua"></canvas>
+      <div class="cover" id="cover"><svg width="150" height="150" viewBox="0 0 100 100" aria-hidden="true"><g data-dom="thuc" data-size="100"></g></svg>Hình đêm qua nằm sau tấm này</div></div>
+    <button class="btn" id="seeBtn" data-act="see">Xem hình</button>
+    <div class="stack" id="mAfter">
+      <div class="pace"><span>Chậm</span><i></i><span>Nhanh</span><p>Màu lấy từ nhịp tay của bạn đêm qua.</p></div>
+      <div class="two"><button class="btn alt" data-act="save">Lưu ảnh</button><button class="btn alt" data-act="share">Chia sẻ</button></div>
+      <button class="btn" data-act="done">Xong</button>
+    </div>
+  </section>
+
+  <section class="screen" id="trial" tabindex="-1" aria-label="Hình thử">
+    <div class="head"><h1>Nét vừa rồi của bạn</h1></div>
+    <div class="artbox"><canvas id="tCanvas" role="img" aria-label="Hình vẽ thử"></canvas></div>
+    <div class="pace"><span>Chậm</span><i></i><span>Nhanh</span><p>Hình thử không vào bộ sưu tập. Hình tối nay sẽ chờ tới sáng mai.</p></div>
+    <div class="stack"><button class="btn" data-go="tonight">Tới màn Tối nay</button><button class="btn alt" data-act="trial">Thử lại</button></div>
+  </section>
+
+  <section class="screen" id="collection" tabindex="-1" aria-label="Bộ sưu tập">
+    <div class="head">
+      <div class="top"><button class="round" data-act="home" aria-label="Quay lại"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="round" data-go="settings" aria-label="Cài đặt"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+      <h1 style="margin-top:10px">Bộ sưu tập</h1>
+      <div class="month"><button class="round" id="prevM" data-act="prevM" aria-label="Tháng trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mName" aria-live="polite"></h2><button class="round" id="nextM" data-act="nextM" aria-label="Tháng sau"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </div>
+    <div id="grid"></div>
+    <div class="adbox" id="banner">Quảng cáo</div>
+  </section>
+
+  <section class="screen" id="detail" tabindex="-1" aria-label="Xem lớn">
+    <div class="top" style="justify-content:flex-start"><button class="round" data-go="collection" aria-label="Quay lại bộ sưu tập"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1 id="dTitle"></h1><p class="mute" id="dMeta"></p></div></div>
+    <div class="artbox"><canvas id="dCanvas" role="img" aria-label="Hình vẽ"></canvas></div>
+    <button class="btn" data-act="replay"><svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>Phát lại</button>
+    <div class="two"><button class="btn alt" data-act="share">Chia sẻ</button><button class="btn alt redline" data-act="askDel">Xoá</button></div>
+  </section>
+
+  <section class="screen" id="poster" tabindex="-1" aria-label="Ảnh cả tháng">
+    <div class="top" style="justify-content:flex-start"><button class="round" data-go="collection" aria-label="Quay lại bộ sưu tập"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Ảnh cả tháng</h1></div>
+    <div class="sheetart" id="pArt"></div>
+    <div class="stack" style="margin-top:auto"><button class="btn" data-act="save">Lưu ảnh</button><button class="btn alt" data-act="share">Chia sẻ</button></div>
+  </section>
+
+  <section class="screen" id="settings" tabindex="-1" aria-label="Cài đặt">
+    <div class="head"><button class="round" data-act="home" aria-label="Quay lại"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="margin-top:10px">Cài đặt</h1></div>
+    <div class="set"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3M4.5 9.5l2 1.8M19.5 9.5l-2 1.8"/></svg></span><div><b id="l1">Giờ mở hình</b><small>Và cách lúc vẽ ít nhất 3 tiếng</small></div>
+      <select class="inp" id="wake" aria-labelledby="l1"><option>4:00</option><option selected>5:00</option><option>6:00</option><option>7:00</option><option>8:00</option><option>9:00</option></select></div>
+    <div class="set"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.5h4"/></svg></span><div><b>Nhắc buổi tối</b><small id="remTxt">Đang tắt</small></div><button class="sw" id="remind" role="switch" aria-checked="false" aria-label="Nhắc buổi tối" data-act="remind"></button></div>
+    <label class="set" id="remRow" hidden><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span><span><b>Giờ nhắc</b></span><input class="inp" type="time" id="remTime" value="22:00"></label>
+    <div class="set"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/></svg></span><div><b>Rung nhẹ</b><small>Khi bắt đầu và khi hết giờ</small></div><button class="sw" role="switch" aria-checked="true" aria-label="Rung nhẹ" data-act="toggle"></button></div>
+    <button class="set" data-act="privacy"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span><b>Quyền riêng tư</b><small>Hình chỉ nằm trên máy này</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="set" data-act="adChoice"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4l11 5V5zM19 9.5v5"/></svg></span><span><b>Lựa chọn quảng cáo</b><small id="adTxt">Chưa hỏi</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="note">Gỡ app là mất hình, trừ khi bản sao lưu của điện thoại có giữ. Hình nào muốn giữ lâu, bạn hãy lưu vào thư viện ảnh.</div>
+    <button class="btn alt redline" data-act="askWipe">Xoá toàn bộ dữ liệu</button>
+  </section>
+
+  <section class="screen" id="consent" tabindex="-1" aria-label="Hỏi đồng ý quảng cáo">
+    <div class="box"><h2>Cho phép dùng dữ liệu để chọn quảng cáo?</h2>
+      <p>Dim Line miễn phí nhờ quảng cáo. Google và đối tác có thể dùng mã thiết bị để chọn quảng cáo hợp với bạn. Hình vẽ không được gửi đi.</p>
+      <div id="cMore" hidden>
+        <div class="set"><div><b>Lưu thông tin trên máy</b></div><button class="sw" role="switch" aria-checked="false" aria-label="Lưu thông tin trên máy" data-act="toggle"></button></div>
+        <div class="set"><div><b>Quảng cáo theo sở thích</b></div><button class="sw" role="switch" aria-checked="false" aria-label="Quảng cáo theo sở thích" data-act="toggle"></button></div></div>
+      <div class="stack"><button class="btn" data-act="cYes">Đồng ý</button><button class="btn" data-act="cNo">Không đồng ý</button><button class="btn alt" id="cManage" data-act="cManage">Quản lý lựa chọn</button></div></div>
+  </section>
+
+  <section class="screen" id="ad" tabindex="-1" aria-label="Quảng cáo toàn màn hình">
+    <button class="shut" data-go="collection">Đóng</button><div class="adbox">Quảng cáo</div>
+  </section>
+</div>
+<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="toast" role="status"></div>
+</div></main>
+
+<script>
+const $ = id => document.getElementById(id)
+const clamp = (x,a,b) => Math.max(a,Math.min(b,x))
+
+/* ---------- nhân vật Đốm: hạt sáng kéo theo nét vẽ ---------- */
+function dom(mood){
+  const eyes = { ngoi:'<circle cx="35" cy="48" r="6.5" fill="#111"/><circle cx="64" cy="48" r="6.5" fill="#111"/><path d="M36 64q14 13 28 0"/>',
+    lim:'<path d="M27 47h16M57 47h16"/><path d="M30 48a6 6 0 0 0 11 0zM60 48a6 6 0 0 0 11 0z" fill="#111" stroke="none"/><path d="M43 67q7 5 14 0"/>',
+    ngu:'<path d="M26 48q8 8 17 0M57 48q8 8 17 0"/><ellipse cx="50" cy="67" rx="4.5" ry="3.5" fill="#111" stroke="none"/>',
+    thuc:'<circle cx="35" cy="46" r="6.5" fill="#111"/><circle cx="64" cy="46" r="6.5" fill="#111"/><path d="M35 60h29q-2 17-14.500 17T35 60z" fill="#111"/>' }[mood]
+  const body = mood==='thuc' ? '#fff' : '#FFC928'
+  return `<circle cx="50" cy="52" r="42" fill="${body}"/><circle cx="22" cy="62" r="6" fill="#ff9d5c"/><circle cx="78" cy="62" r="6" fill="#ff9d5c"/><g fill="none" stroke="#111" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round">${eyes}</g>`
+}
+document.querySelectorAll('[data-dom]').forEach(g => { g.innerHTML = dom(g.dataset.dom); g.setAttribute('transform',`scale(${g.dataset.size/100})`) })
+
+/* ---------- nét vẽ ---------- */
+// điểm: x,y theo bề ngang màn hình, t là thời gian, v nhịp tay 0 (chậm) tới 1 (nhanh), b là vết loang
+const RAMP = [[0,255,201,40],[.35,255,122,89],[.65,214,93,177],[1,63,169,245]]
+function tone(v, night){
+  if(night){ const k=.82-.5*v; return [255*k,172*k,52*k] }
+  let i=1; while(i<3 && v>RAMP[i][0]) i++
+  const a=RAMP[i-1], b=RAMP[i], f=clamp((v-a[0])/(b[0]-a[0]),0,1), k=1-.18*v
+  return [1,2,3].map(n => (a[n]+(b[n]-a[n])*f)*k)
+}
+const css = (c,k=1) => `rgb(${c.map(x=>Math.round(x*k)).join()})`
+const GLOW = [[4.6,.05],[3.6,.09],[2.8,.14],[2.1,.21],[1.5,.32]]
+function segDraw(c, g, V, night, lite){
+  // "lighten" lấy màu sáng hơn, nên các đoạn chồng nhau không tạo đốm ở chỗ nối
+  c.globalCompositeOperation='lighten'; c.lineCap=c.lineJoin='round'
+  const col=tone(g.v,night), X=x=>x*V.s+V.ox, Y=y=>y*V.s+V.oy
+  if(g.b){ const r=g.b*V.s*V.k, gr=c.createRadialGradient(X(g.x),Y(g.y),0,X(g.x),Y(g.y),r)
+    gr.addColorStop(0,css(col,.95)); gr.addColorStop(.35,css(col,.55)); gr.addColorStop(1,'rgb(0,0,0)')
+    c.fillStyle=gr; c.beginPath(); c.arc(X(g.x),Y(g.y),r,0,7); c.fill(); return }
+  const w=(13-10.5*g.v)/390*V.s*V.k
+  c.beginPath(); c.moveTo(X(g.x0),Y(g.y0)); c.quadraticCurveTo(X(g.cx),Y(g.cy),X(g.x1),Y(g.y1))
+  if(!lite) for(const [m,k] of GLOW){ c.lineWidth=w*m; c.strokeStyle=css(col,k*(1-.8*g.v)); c.stroke() }
+  c.lineWidth=w; c.strokeStyle=css(col); c.stroke()
+}
+const mid = (a,b) => [(a.x+b.x)/2,(a.y+b.y)/2]
+function seg(a,b,c){ const [x0,y0]=a?mid(a,b):[b.x,b.y], [x1,y1]=c?mid(b,c):[b.x,b.y]
+  return {x0,y0,cx:b.x,cy:b.y,x1,y1,v:b.v,t:b.t} }
+function build(strokes){
+  const segs=[]; let x0=9,y0=9,x1=-9,y1=-9,T=1
+  for(const p of strokes) p.forEach((b,i) => {
+    if(p.length>1) segs.push(seg(p[i-1],b,p[i+1]))
+    if(b.b||p.length===1) segs.push({x:b.x,y:b.y,b:b.b||.02,v:b.v,t:b.t})
+    const m=.03+(b.b||0); x0=Math.min(x0,b.x-m); y0=Math.min(y0,b.y-m); x1=Math.max(x1,b.x+m); y1=Math.max(y1,b.y+m); T=Math.max(T,b.t) })
+  return segs.length ? {segs,T,box:[x0,y0,x1,y1]} : null
+}
+function canvas(el, bg){ const r=el.getBoundingClientRect(), d=Math.min(3,devicePixelRatio||1), W=r.width, H=r.height
+  el.width=W*d; el.height=H*d; const c=el.getContext('2d'); c.scale(d,d); c.fillStyle=bg; c.fillRect(0,0,W,H); return {c,W,H} }
+function view(art,W,H,k=1){ const [a,b,c,d]=art.box, s=Math.min(W*.88/(c-a),H*.88/(d-b),W*1.5)
+  return {s,k,ox:W/2-(a+c)/2*s,oy:H/2-(b+d)/2*s} }
+let stopAnim = () => {}
+function show(el, art, ms, done){
+  stopAnim(); const {c,W,H}=canvas(el,'#0d1622'), V=view(art,W,H); let i=0, t0, live=true
+  stopAnim = () => { live=false }
+  const step = now => { if(!live) return; t0??=now; const p=ms?Math.min(1,(now-t0)/ms):1
+    while(i<art.segs.length && (p>=1||art.segs[i].t<=art.T*p)) segDraw(c,art.segs[i++],V)
+    if(p<1) requestAnimationFrame(step); else done?.() }
+  ms ? requestAnimationFrame(step) : step(0)
+}
+
+/* ---------- hình mẫu ---------- */
+function sample(seed){
+  let q=seed*7919+13; const R=()=>(q=(q*16807)%2147483647)/2147483647; R();R()
+  const f=[R()*6,R()*6,R()*6], kind=seed%7, n=260, turn=3+R()*2.5, tilt=R()*6, pts=[]
+  for(let i=0;i<=n;i++){ const u=i/n, a=u*Math.PI*2; let x,y
+    if(kind===0){ const r=.05+.37*u; x=.5+r*Math.cos(a*turn+tilt); y=.75+r*1.25*Math.sin(a*turn+tilt) }
+    else if(kind===1){ x=.12+.76*u+.09*Math.cos(a*5); y=.75+.2*Math.sin(a*5)+.22*Math.sin(a+tilt) }
+    else if(kind===2){ const r=.1+.32*Math.abs(Math.cos(a*2.5)); x=.5+r*Math.cos(a+tilt); y=.75+r*Math.sin(a+tilt)*1.2 }
+    else if(kind===3){ x=.5+.38*Math.sin(a*4.5); y=.2+1.1*u }
+    else if(kind===4){ x=.5+.38*Math.sin(a*3+tilt); y=.75+.5*Math.sin(a*2) }
+    else if(kind===5){ // đồi núi rồi vòng lên thành mặt trăng
+      if(u<.55){ const h=u/.55; x=.08+.84*h; y=1.05-.28*Math.abs(Math.sin(h*Math.PI*2.5))*(1-.4*h) }
+      else { const h=(u-.55)/.45, r=.17*Math.min(1,h*5); x=.92-.28*Math.min(1,h*3)+r*Math.cos(h*9); y=1.0-.55*Math.min(1,h*3)+r*Math.sin(h*9) } }
+    else { // lá: một vòng rồi kéo gân giữa
+      if(u<.7){ const h=u/.7*Math.PI*2; x=.5+.3*Math.sin(h)*Math.sin(h/2); y=.75-.5*Math.cos(h/1) }
+      else { const h=(u-.7)/.3; x=.5+.03*Math.sin(h*12); y=.25+1.15*h } }
+    const w=.006+.03*u*u
+    x+=w*Math.sin(u*31+f[0])+w*.6*Math.sin(u*57+f[1]); y+=w*Math.cos(u*27+f[2])
+    const base=.12+(seed*37%50)/100, v=clamp(base+.34*Math.sin(u*9+f[0])+.16*Math.sin(u*23+f[1]),0,1)
+    pts.push({x,y,v,t:u*1000,b:i===n||(i===90&&seed%3===0)?.05+.03*R():0}) }
+  return build([pts])
+}
+const nights = {}
+function seedNights(){ for(const [m,from,to,skip] of [[11,6,30,[9,13,14,19,24,28]],[12,1,18,[3,8,9,14]]])
+  for(let d=from;d<=to;d++) if(!skip.includes(d)) nights[`${m}-${d}`]={m,d,min:[5,10,5,3,15,5][d%6],at:`22:${String(10+d*17%49).padStart(2,'0')}`,seed:m*31+d} }
+const artOf = n => n.art ||= sample(n.seed)
+function thumb(n){ if(n.url) return n.url; const el=document.createElement('canvas'); el.width=120; el.height=176
+  const c=el.getContext('2d'), a=artOf(n); c.fillStyle='#0d1622'; c.fillRect(0,0,120,176); const V=view(a,120,176,2.1); a.segs.forEach(g=>segDraw(c,g,V,false,true)); return n.url=el.toDataURL() }
+
+/* ---------- trạng thái và điều hướng ---------- */
+const S = { at:'intro', min:5, trial:false, last:null, pending:false, empty:false, eve:false, month:12, pick:null, asked:false, adShown:false, back:null }
+try{ const m=+localStorage.getItem('dimline-min'); if([3,5,10,15].includes(m)) S.min=m }catch{}
+const NAV = {intro:'Lần đầu mở',tonight:'Tối nay',draw:'Vẽ',night:'Ngủ ngon',sleep:'Hình đang ngủ',morning:'Buổi sáng',collection:'Bộ sưu tập',detail:'Xem lớn',poster:'Ảnh cả tháng',settings:'Cài đặt',trial:'Hình thử',consent:'Hỏi quảng cáo',ad:'Quảng cáo'}
+$('chips').innerHTML = Object.entries(NAV).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')
+$('chips').onclick = e => { const k=e.target.dataset.k; if(!k) return
+  if(k==='draw') S.trial=false
+  if(k==='night'||k==='sleep'){ S.empty=false; S.pending=true }
+  if(k==='collection') S.eve=false
+  if(k==='detail') S.pick=null
+  if(k==='consent') S.back='collection'
+  go(k) }
+const HINT = {
+  intro:['Bấm "Thử 60 giây" để vẽ thử. Demo rút còn 20 giây.'],
+  tonight:['Demo rút mọi mức thời gian còn 40 giây.'],
+  draw:['Đang chạy nhanh hơn thật.','Giả lập chạm hai ngón',()=>showEnd()],
+  night:['Màn hình đen là đúng ý. Chạm vào để hiện nút thoát.','Sang 6:30 sáng',()=>go('morning')],
+  sleep:['Đang là ban đêm, chưa tới giờ mở.','Sang 6:30 sáng',()=>go('morning')],
+  morning:['6:30 sáng hôm sau.'],
+  detail:['Phát lại chạy trong 8 giây như thật.'], poster:['Ảnh ghép từ các đêm trong tháng.'],
+  settings:['Mọi mục đều bấm được. Tải lại trang để về ban đầu.'],
+  trial:['Xem ngay sau khi vẽ thử.'], consent:['Chỉ hiện buổi sáng đầu tiên.'],
+  ad:['App thật: từ hình thứ ba, tối đa 1 lần mỗi ngày.'] }
+function hint(){ const h = S.at==='collection' ? (S.eve?['Buổi tối: tắt hết quảng cáo.','Xem lúc sáng',()=>{S.eve=false;collection()}]:['Buổi sáng: có ô quảng cáo ở cuối trang.','Xem lúc tối',()=>{S.eve=true;collection()}]) : HINT[S.at]
+  $('hint').textContent=h[0]; $('hintBtn').hidden=!h[1]; $('hintBtn').textContent=h[1]||''; $('hintBtn').onclick=h[2]||null }
+
+const ENTER = {
+  tonight(){ S.eve=true; minutes() },
+  draw(){ S.eve=true; startDraw() },
+  night(){ S.eve=true; $('exitBtn').classList.add('off'); const b=$('bye'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go') },
+  sleep(){ S.eve=true; $('wakeAt').textContent=`Mở được từ ${$('wake').value} sáng` },
+  morning(){ S.eve=false; S.last ||= sample(39); $('cover').classList.remove('up'); $('cover').hidden=false; $('seeBtn').hidden=false; $('seeBtn').disabled=false; $('mAfter').hidden=true; $('mTitle').textContent='Chào buổi sáng'; canvas($('mCanvas'),'#0d1622') },
+  trial(){ show($('tCanvas'), S.trialArt ||= sample(30), 8000) },
+  collection, detail, poster,
+  consent(){ $('cMore').hidden=true; $('cManage').textContent='Quản lý lựa chọn'; $('cManage').dataset.act='cManage' },
+  ad(){ S.eve=false; S.adShown=true }
+}
+function go(k){
+  stopAnim(); stopDraw(); closeSheet()
+  if(k==='detail' && !(S.pick&&nights[S.pick])){ const a=Object.values(nights).sort((x,y)=>x.m-y.m||x.d-y.d).pop(); if(!a) k='collection'; else { S.pick=`${a.m}-${a.d}`; S.month=a.m } }
+  if(k==='poster' && !monthNights().length) k='collection'
+  S.at=k
+  document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==k)
+  document.body.classList.toggle('dark',['tonight','draw','night'].includes(k))
+  document.querySelectorAll('#chips button').forEach(b=>{ const on=b.dataset.k===k; b.setAttribute('aria-current',on)
+    if(on) $('chips').scrollTo({left:b.offsetLeft-$('chips').clientWidth/2+b.offsetWidth/2,behavior:'smooth'}) })
+  hint(); $(k).scrollTop=0; ENTER[k]?.(); $(k).focus({preventScroll:true})
+}
+const home = () => go(S.pending ? (S.eve?'sleep':'morning') : 'tonight')
+
+/* ---------- tối nay ---------- */
+function minutes(){
+  $('mins').innerHTML=[3,5,10,15].map(m=>`<button data-min="${m}" aria-pressed="${m===S.min}"><b>${m}</b>phút</button>`).join('')
+  $('minBig').textContent=`Vẽ ${S.min} phút`
+  $('g2').setAttribute('x2',{3:165,5:235,10:315,15:400}[S.min])
+}
+$('mins').onclick = e => { const b=e.target.closest('button'); if(!b) return; S.min=+b.dataset.min
+  try{ localStorage.setItem('dimline-min',S.min) }catch{} minutes(); document.querySelector(`[data-min="${S.min}"]`).focus() }
+
+/* ---------- vẽ ---------- */
+let D=null, endTimer, exitTimer
+function startDraw(){
+  const {c,W}=canvas($('pad'),'#000')
+  D={c,W,V:{s:W,ox:0,oy:0,k:1},dur:S.trial?20000:40000,el:0,idle:0,hand:0,on:false,strokes:[],cur:null,ptr:new Set(),last:0}
+  $('shade').style.opacity=0; $('tip').style.opacity=1; $('endBtn').classList.add('off')
+  requestAnimationFrame(tick)
+}
+function stopDraw(){ D=null; clearTimeout(endTimer); clearTimeout(exitTimer) }
+function tick(now){
+  if(!D) return
+  const dt=D.last?Math.min(100,now-D.last):0; D.last=now; D.idle+=dt
+  if(D.on||D.idle>10000) D.el+=dt
+  if(D.cur){ D.hand+=dt; const p=D.cur[D.cur.length-1]
+    if(now-D.moved>280){ p.b=Math.min(.085,(p.b||.012)+dt*.00003); p.t=D.hand; segDraw(D.c,{x:p.x,y:p.y,b:p.b,v:p.v},D.V,true) } }
+  const p=D.el/D.dur; $('shade').style.opacity=1-Math.pow(Math.max(0,1-p),1.4)
+  if(p>=1) return finish()
+  requestAnimationFrame(tick)
+}
+function showEnd(){ if(!D) return; $('endBtn').classList.remove('off'); clearTimeout(endTimer); endTimer=setTimeout(()=>$('endBtn').classList.add('off'),3000) }
+function lift(){ if(!D?.cur) return; const p=D.cur, n=p.length; if(n>1) segDraw(D.c,seg(p[n-2],p[n-1],null),D.V,true); D.cur=null }
+function finish(){
+  lift(); const art=build(D.strokes), trial=S.trial; stopDraw()
+  if(trial){ if(!art){ go('intro'); toast('Chưa có nét nào, bạn thử lại nhé'); return } S.trialArt=art; go('trial') }
+  else { S.empty=!art; S.pending=!!art; if(art) S.last=art; go('night') }
+}
+const pad=$('pad')
+pad.onpointerdown = e => { if(!D) return; e.preventDefault(); D.ptr.add(e.pointerId); try{pad.setPointerCapture(e.pointerId)}catch{}
+  if(D.ptr.size>1){ lift(); showEnd(); return }
+  D.on=true; $('tip').style.opacity=0
+  const r=pad.getBoundingClientRect(), p={x:(e.clientX-r.left)/D.W,y:(e.clientY-r.top)/D.W,v:.15,t:D.hand}
+  D.id=e.pointerId; D.cur=[p]; D.strokes.push(D.cur); D.sx=p.x; D.sy=p.y; D.sv=.15; D.moved=performance.now(); D.stamp=e.timeStamp }
+pad.onpointermove = e => { if(!D?.cur||e.pointerId!==D.id) return
+  const r=pad.getBoundingClientRect(), list=e.getCoalescedEvents?.()||[]
+  for(const q of list.length?list:[e]){
+    const rx=(q.clientX-r.left)/D.W, ry=(q.clientY-r.top)/D.W, l=D.cur[D.cur.length-1]
+    D.sx+=(rx-D.sx)*.55; D.sy+=(ry-D.sy)*.55
+    const d=Math.hypot(D.sx-l.x,D.sy-l.y); if(d<.007) continue
+    const speed=d*390/Math.max(1,q.timeStamp-D.stamp); D.stamp=q.timeStamp
+    D.sv+=(clamp((speed-.06)/.9,0,1)-D.sv)*.14
+    D.cur.push({x:D.sx,y:D.sy,v:D.sv,t:D.hand}); D.moved=performance.now()
+    const n=D.cur.length; segDraw(D.c,seg(D.cur[n-3],D.cur[n-2],D.cur[n-1]),D.V,true) } }
+pad.onpointerup = pad.onpointercancel = e => { if(!D) return; D.ptr.delete(e.pointerId); if(e.pointerId===D.id) lift() }
+pad.oncontextmenu = e => e.preventDefault()
+
+/* ---------- bộ sưu tập ---------- */
+const WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy']
+const monthNights = () => Object.values(nights).filter(n=>n.m===S.month).sort((a,b)=>a.d-b.d)
+const lead = m => (new Date(2026,m-1,1).getDay()+6)%7, days = m => new Date(2026,m,0).getDate()
+function collection(){
+  hint(); $('mName').textContent=`Tháng ${S.month}, 2026`; $('prevM').disabled=S.month===11; $('nextM').disabled=S.month===12
+  const has=monthNights().length; let h
+  if(!has) h=`<div class="empty"><svg width="120" height="120" viewBox="0 0 100 100" aria-hidden="true">${dom('lim')}</svg><h2>Tháng này chưa có hình</h2><p class="mute">Hình bạn vẽ tối nay sẽ nằm ở đây sau khi mở vào buổi sáng.</p></div><button class="btn" data-go="tonight">Tới màn Tối nay</button>`
+  else { h=`<div class="cal days" aria-hidden="true">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal">${'<i></i>'.repeat(lead(S.month))}`
+    for(let d=1;d<=days(S.month);d++){ const n=nights[`${S.month}-${d}`]
+      h+=n?`<button class="night" data-night="${S.month}-${d}" aria-label="Đêm ${d} tháng ${S.month}"><img src="${thumb(n)}" alt=""><span>${d}</span></button>`:`<div class="gap${S.month===12&&d>=19?' later':''}">${d}</div>` }
+    h+=`</div><button class="btn" style="margin-top:22px" data-go="poster">Xuất cả tháng</button>` }
+  $('grid').innerHTML=h; $('banner').hidden=S.eve||!has
+}
+$('grid').onclick = e => { const b=e.target.closest('[data-night]'); if(b){ S.pick=b.dataset.night; go('detail') } }
+function detail(){ const n=nights[S.pick]; $('dTitle').textContent=`Đêm ${n.d} tháng ${n.m}`
+  $('dMeta').textContent=`${WD[new Date(2026,n.m-1,n.d).getDay()]}, vẽ ${n.min} phút từ ${n.at}`; show($('dCanvas'),artOf(n),0) }
+function poster(){ let h=`<h2>Tháng ${S.month}, 2026</h2><div class="cal">${'<i></i>'.repeat(lead(S.month))}`
+  for(let d=1;d<=days(S.month);d++){ const n=nights[`${S.month}-${d}`]; h+=n?`<div><img src="${thumb(n)}" alt="Đêm ${d}"></div>`:'<div><i class="dot"></i></div>' }
+  $('pArt').innerHTML=h+`</div><p><svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">${dom('ngu')}</svg>Dim Line</p>` }
+
+/* ---------- tấm trượt, thông báo ---------- */
+let focusBack=null, toastTimer
+function sheet(html,label){ focusBack=document.activeElement; $('sheet').innerHTML=html; $('sheet').setAttribute('aria-label',label); $('veil').hidden=false; $('screens').inert=true; $('sheet').focus() }
+function closeSheet(){ if($('veil').hidden) return; $('veil').hidden=true; $('screens').inert=false; if(focusBack?.isConnected) focusBack.focus({preventScroll:true}) }
+$('veil').onclick = e => { if(e.target===$('veil')) closeSheet() }
+addEventListener('keydown', e => { if(e.key==='Escape'){ if(S.at==='draw') showEnd(); else closeSheet() } })
+function toast(t){ $('toast').textContent=t; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').classList.remove('on'),2400) }
+const ask = (t,p,act,yes) => sheet(`<h2>${t}</h2><p>${p}</p><button class="btn red" data-act="${act}">${yes}</button><button class="btn alt" data-act="close">Giữ lại</button>`,t)
+function consentDone(ok){ S.asked=true; $('adTxt').textContent=ok; const b=S.back; S.back=null
+  if(b==='ad') go('ad'); else { go(b||'collection'); toast('Đã ghi lựa chọn quảng cáo') } }
+function remind(on){ $('remind').setAttribute('aria-checked',on); $('remRow').hidden=!on; $('remTxt').textContent=on?`Mỗi tối lúc ${$('remTime').value}`:'Đang tắt' }
+$('remTime').oninput = () => remind(true)
+
+const ACT = {
+  trial(){ S.trial=true; go('draw') },
+  start(){ S.trial=false; go('draw') },
+  end(){ if(D) finish() },
+  tapnight(){ $('exitBtn').classList.remove('off'); clearTimeout(exitTimer); exitTimer=setTimeout(()=>$('exitBtn').classList.add('off'),3000) },
+  exit(){ if(!S.empty) S.pending=true; go(S.empty?'tonight':'sleep') },
+  see(){ $('seeBtn').disabled=true; $('seeBtn').hidden=true; $('mTitle').textContent='Nét đêm qua'
+    $('cover').classList.add('up')
+    const art=S.last; show($('mCanvas'),art,8000,()=>{ $('mAfter').hidden=false; requestAnimationFrame(()=>{ if(S.at==='morning'){ show($('mCanvas'),art,0); $('morning').scrollTo({top:9999,behavior:'smooth'}) } }) }) },
+  done(){ nights['12-19']={m:12,d:19,min:S.min,at:'22:40',art:S.last}; S.month=12; S.pending=false
+    if(!S.asked){ S.back='ad'; go('consent') } else go(S.adShown?'collection':'ad') },
+  home,
+  prevM(){ S.month=11; collection() }, nextM(){ S.month=12; collection() },
+  replay(){ $('detail').scrollTo({top:0}); show($('dCanvas'),artOf(nights[S.pick]),8000) },
+  save(){ toast('Đã lưu vào thư viện ảnh (demo, không lưu thật)') },
+  share(){ const it=(n,d)=>`<button data-act="shared"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg></span>${n}</button>`
+    sheet(`<h2>Chia sẻ hình</h2><div class="share">${it('Tin nhắn','M4 5h16v11H10l-5 4v-4H4z')}${it('Email','M3 6h18v12H3zM3 7l9 7 9-7')}${it('Chép ảnh','M9 9h11v11H9zM5 15H4V4h11v1')}</div><button class="btn alt" data-act="close">Đóng</button>`,'Chia sẻ') },
+  shared(){ closeSheet(); toast('Demo chưa gửi đi đâu cả') },
+  close: closeSheet,
+  askDel(){ ask('Xoá hình đêm này?','Hình đã xoá không lấy lại được.','del','Xoá hình') },
+  del(){ delete nights[S.pick]; S.pick=null; go('collection'); toast('Đã xoá hình') },
+  askWipe(){ ask('Xoá toàn bộ dữ liệu?','Mọi hình và cài đặt trên máy này sẽ mất, không lấy lại được.','wipe','Xoá tất cả') },
+  wipe(){ for(const k in nights) delete nights[k]; Object.assign(S,{min:5,last:null,trialArt:null,pending:false,pick:null,asked:false,adShown:false})
+    try{ localStorage.removeItem('dimline-min') }catch{} remind(false); $('wake').value='5:00'; $('adTxt').textContent='Chưa hỏi'; go('intro'); toast('Đã xoá toàn bộ dữ liệu') },
+  privacy(){ sheet(`<h2>Quyền riêng tư</h2><p>Hình, giờ vẽ và cài đặt chỉ lưu trên máy này. Dim Line không cần tài khoản.</p><p>Khi hiện quảng cáo, Google có thể nhận mã thiết bị và vị trí gần đúng. Bạn đổi được ở mục Lựa chọn quảng cáo.</p><button class="btn" data-act="close">Đã hiểu</button>`,'Quyền riêng tư') },
+  adChoice(){ S.back='settings'; go('consent') },
+  cYes(){ consentDone('Đã đồng ý') }, cNo(){ consentDone('Không đồng ý') },
+  cManage(){ $('cMore').hidden=false; $('cManage').textContent='Lưu lựa chọn'; $('cManage').dataset.act='cSave' },
+  cSave(){ consentDone('Đã tự chọn') },
+  remind(){ if($('remind').getAttribute('aria-checked')==='true') return remind(false)
+    sheet(`<h2>Cho phép Dim Line gửi thông báo?</h2><p>Mỗi tối một lời nhắc, ngoài ra không gửi gì thêm.</p><button class="btn" data-act="remYes">Cho phép</button><button class="btn alt" data-act="close">Không cho phép</button>`,'Quyền thông báo') },
+  remYes(){ closeSheet(); remind(true) },
+  toggle(b){ b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true') }
+}
+$('app').addEventListener('click', e => { const g=e.target.closest('[data-go]'), a=e.target.closest('[data-act]')
+  if(g) go(g.dataset.go); else if(a) ACT[a.dataset.act](a) })
+
+// đổi cỡ màn hình: vẽ lại hình đang hiện
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz=setTimeout(()=>{
+  if(S.at==='detail') show($('dCanvas'),artOf(nights[S.pick]),0)
+  if(S.at==='trial') show($('tCanvas'),S.trialArt,0)
+  if(S.at==='morning'&&!$('mAfter').hidden) show($('mCanvas'),S.last,0)
+  if(S.at==='draw'&&D){ lift(); const {c,W}=canvas($('pad'),'#000'); D.c=c; D.W=W; D.V.s=W; build(D.strokes)?.segs.forEach(g=>segDraw(c,g,D.V,true)) }
+},150) })
+
+seedNights(); go('intro')
+</script>
+</body>
+</html>
