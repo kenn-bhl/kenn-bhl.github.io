@@ -37,7 +37,7 @@
       "shortDescription": "Grade 1 math olympiad practice with a new multiple-choice mock exam every time.",
       "age": "Ages 6–7",
       "logo": "first-olympiad-math/logo.png",
-      "main": "https://placehold.co/1536x1024?text=main.png",
+      "main": "first-olympiad-math/main.png",
       "landing": "first-olympiad-math/",
       "languages": ["en", "vi", "th", "id", "ms", "fil"],
       "appStoreUrl": "coming_soon",
