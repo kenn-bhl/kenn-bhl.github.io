@@ -58,7 +58,7 @@ ORDER = list(LANG_NAMES)
 
 # Text that is the same in every language (names, brands, contact details).
 KEEP = {'J-Studio', 'App Store', 'Google Play', 'J-Kids', '1000 Words', 'New Word Learning',
-        'Daily Task', 'Lấy số Vietlott', 'USA Lottery', 'Korea Lotto', 'Subsum', 'kenn.bhl@gmail.com', '+84 856 011 093',
+        'Daily Task', 'Lấy số Vietlott', 'USA Lottery', 'Korea Lotto', 'Subsum', 'Timo Math','kenn.bhl@gmail.com', '+84 856 011 093',
         'Android:', 'Bui Trung Kien'} | set(LANG_NAMES.values())
 
 GLOBE = ('<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.3"/>'
@@ -105,11 +105,17 @@ def page_langs(en_path):
     return ['en']
 
 
+def is_private(path):
+    """Unlisted pages (noindex, such as claude-jobs/) stand alone: no language menu, no translations."""
+    with open(os.path.join(ROOT, path), encoding='utf-8') as f:
+        return re.search(r'<meta name="robots" content="[^"]*noindex', f.read()) is not None
+
+
 def english_pages():
     pages = ['index.html', 'contact.html']
     pages += sorted(glob.glob('*/index.html', root_dir=ROOT) + glob.glob('*/privacy.html', root_dir=ROOT))
     return [p for p in pages if not p.split('/')[0] in LANG_NAMES and not p.startswith('_')
-            and os.path.exists(os.path.join(ROOT, p))]
+            and os.path.exists(os.path.join(ROOT, p)) and not is_private(p)]
 
 
 def out_path(en_path, lang):
