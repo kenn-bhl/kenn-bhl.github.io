@@ -352,13 +352,6 @@ mark{background:var(--psoft);color:var(--pt);border-radius:4px;padding:0 1px}
         <div class="seg" id="autoDel" style="margin-top:10px"><button data-v="7">7 ngày</button><button data-v="30">30 ngày</button><button data-v="90">90 ngày</button><button data-v="0">Tắt</button></div>
         <p class="mute small" id="autoHint" style="margin-top:10px"></p>
       </div>
-      <h2>Sao lưu</h2>
-      <div class="group" style="padding:14px 16px 2px">
-        <p class="small mute">Ảnh, ghi âm và chữ chỉ nằm trên máy này, không tự sao lưu lên iCloud hay Google.</p>
-        <div class="warnbox">Gỡ app là mất hết ảnh nếu bạn chưa xuất file ZIP.</div>
-        <div class="bk" style="margin-top:12px"><button class="btn" id="exp">Xuất file ZIP</button><button class="btn ghost" id="imp">Nhập file ZIP</button></div>
-        <p class="small mute" style="padding-bottom:12px" id="lastBk">Chưa xuất lần nào</p>
-      </div>
       <h2>Khác</h2>
       <div class="group">
         <div class="srow"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
@@ -672,11 +665,9 @@ function rSettings(){ $('remSw').setAttribute('aria-checked', set.remOn); $('rem
 $('remSw').onclick = () => { set.remOn=!set.remOn; rSettings() }
 $('remAt').onchange = e => { set.remAt=e.target.value||'20:00'; rSettings(); toast('Sẽ nhắc lúc '+set.remAt) }
 $('autoDel').onclick = e => { const b=e.target.closest('[data-v]'); if(b){ set.autoDel=+b.dataset.v; rSettings() } }
-$('exp').onclick = () => { const d=new Date(); $('lastBk').textContent=`Xuất lần cuối: ${when(d)}`; toast(`Đã tạo WhyISnapped-${d.getFullYear()}-${hh(d.getMonth()+1)}-${hh(d.getDate())}.zip (${snaps.length} ảnh)`) }
-$('imp').onclick = () => modal('Nhập file sao lưu?', 'Ảnh trong file ZIP sẽ được thêm vào máy. Ảnh trùng sẽ được bỏ qua.', [{t:'Chọn file ZIP',f:()=>toast('Mở trình chọn file của máy')},{t:'Huỷ',c:'ghost'}])
 $('lang').onchange = e => toast('Đã chọn '+e.target.value+'. Demo chỉ có tiếng Việt')
 $('adOpt').onclick = () => toast('Mở form đồng ý quảng cáo của Google')
-$('priv').onclick = () => modal('Quyền riêng tư', 'Ảnh và ghi âm không rời khỏi máy trừ khi bạn chia sẻ hoặc xuất. Giọng nói được chuyển thành chữ ngay trên máy. Quảng cáo ở Danh sách và Tìm kiếm do Google AdMob cung cấp và có thể thu thập dữ liệu thiết bị.', [{t:'Đóng'}])
+$('priv').onclick = () => modal('Quyền riêng tư', 'Ảnh và ghi âm không rời khỏi máy trừ khi bạn chia sẻ. Giọng nói được chuyển thành chữ ngay trên máy. Quảng cáo ở Danh sách và Tìm kiếm do Google AdMob cung cấp và có thể thu thập dữ liệu thiết bị.', [{t:'Đóng'}])
 
 document.addEventListener('keydown', e => { if(e.key==='Escape') closeAll() })
 show()
