@@ -73,6 +73,20 @@
       "position": 100
     },
     {
+      "id": "why-i-snapped",
+      "group": "Life",
+      "name": "Why I Snapped",
+      "shortDescription": "A camera that asks why you took each photo, then helps you decide what to do with it.",
+      "age": "13+",
+      "logo": "https://placehold.co/1024x1024?text=logo.png",
+      "main": "https://placehold.co/1536x1024?text=main.png",
+      "landing": "why-i-snapped/",
+      "languages": ["en", "vi", "fr", "es", "de", "zh", "ja", "ko", "zh-Hant"],
+      "appStoreUrl": "coming_soon",
+      "googlePlayUrl": "coming_soon",
+      "position": 120
+    },
+    {
       "id": "subsum",
       "group": "Life",
       "name": "Subsum",
