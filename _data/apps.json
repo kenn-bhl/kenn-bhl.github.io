@@ -79,7 +79,7 @@
       "shortDescription": "Add rent, power, internet and other regular bills. See what they cost per month and get a reminder before they’re due.",
       "age": "18+",
       "logo": "fixed-bills/logo.png",
-      "main": "https://placehold.co/1536x1024?text=main.png",
+      "main": "fixed-bills/main.png",
       "landing": "fixed-bills/",
       "languages": ["en", "ar", "bg", "bn", "ca", "cs", "da", "de", "el", "es", "fa", "fi", "fil", "fr", "he", "hi", "hr", "hu", "id", "it", "ja", "ko", "ms", "nb", "nl", "pl", "pt", "pt-PT", "ro", "ru", "sk", "sl", "sr", "sv", "th", "tr", "uk", "vi", "zh", "zh-Hant"],
       "appStoreUrl": "coming_soon",
