@@ -101,6 +101,20 @@
       "position": 120
     },
     {
+      "id": "fair-spin",
+      "group": "Life",
+      "name": "Fair spin",
+      "shortDescription": "Make a wheel, add your options and spin to decide, with equal chances or odds you set yourself.",
+      "age": "13+",
+      "logo": "fair-spin/logo.png",
+      "main": "https://placehold.co/1200x800?text=main.png",
+      "landing": "fair-spin/",
+      "languages": ["en", "vi"],
+      "appStoreUrl": "coming_soon",
+      "googlePlayUrl": "coming_soon",
+      "position": 130
+    },
+    {
       "id": "subsum",
       "group": "Life",
       "name": "Subsum",
