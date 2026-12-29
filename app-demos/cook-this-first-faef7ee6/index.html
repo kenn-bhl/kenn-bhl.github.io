@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>Cook This First – demo giao diện</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+:root{
+ --bg:#ffffff;--ink:#17181a;--line:#e3e3e5;--edge:#a9aaad;--mute:#62646a;
+ --p:#1f5eff;--pt:#1f5eff;--onp:#ffffff;--psoft:#e4ebff;
+ --s:#5b6b8c;--ssoft:#ebeef3;
+ --bad:#c62828;--good:#1f7a3f;--caution:#9a5b00;
+ --font:"Be Vietnam Pro",-apple-system,system-ui,sans-serif;
+ --pad:24px;--gap:30px;--rb:10px;--rtag:4px;--rf:8px;--jh:60px
+}
+*{box-sizing:border-box;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+[hidden]{display:none!important}
+html,body{overflow-x:hidden}
+body{font:15px/1.45 var(--font);background:#fff;color:var(--ink)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- thanh nhảy màn ---------- */
+.jump{position:sticky;top:0;z-index:50;height:var(--jh);background:#f4f5f7;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.jump .sc{display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none;width:100%}
+.jump .sc::-webkit-scrollbar{display:none}
+.jump button{flex:none;min-height:40px;padding:0 12px;border-radius:8px;background:#fff;border:1px solid var(--line);white-space:nowrap;font-size:14px}
+.jump button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- khung app ---------- */
+.app{position:relative;width:100%;height:calc(100dvh - var(--jh));display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+@media(min-width:520px){
+ body{background:#e8e9ec}
+ .jump .sc{justify-content:safe center}
+ .app{width:390px;height:min(844px,calc(100dvh - var(--jh) - 32px));margin:16px auto;border-radius:32px;box-shadow:0 0 0 1px #0000001a,0 20px 50px #0000001f}
+}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:22px var(--pad) 28px;display:flex;flex-direction:column}
+.scr.dark{background:#11141b;color:#fff}
+h1{font:500 32px/1.2 var(--font);letter-spacing:-.02em}
+h2{font:500 15px/1.4 var(--font);margin:var(--gap) 0 4px;color:var(--mute)}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.icb{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%}
+.icb.back{margin-left:-12px}
+.icb.line{border:1px solid var(--line)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:var(--rb);background:var(--p);color:var(--onp);font-weight:500;font-size:17px;padding:0 16px}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:none;color:var(--pt);border:1px solid var(--p)}
+.btn:disabled{background:var(--line);color:var(--mute);cursor:default}
+.link{color:var(--pt);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+.foot{margin-top:auto;padding-top:24px;display:grid;gap:10px}
+.sticky-foot{position:sticky;bottom:-28px;background:linear-gradient(transparent,var(--bg) 18px);padding:26px 0 28px;margin-bottom:-28px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--rtag);background:var(--ssoft);color:var(--s);font-size:13px;font-weight:500}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding:2px var(--pad)}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.chip{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--p);border-color:var(--p);color:var(--onp)}
+.chip small{font-size:12px;opacity:.85}
+.inp{width:100%;height:48px;border:0;border-bottom:1px solid var(--edge);background:none;padding:0;font-size:16px;border-radius:0}
+.inp:focus{outline:none;border-bottom:2px solid var(--p)}
+.inp::placeholder{color:var(--mute);opacity:1}
+textarea.inp{height:auto;min-height:48px;padding:12px 0;resize:vertical;line-height:1.4}
+select.inp{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%235b6b8c' stroke-width='1.5'/%3E%3C/svg%3E") right center/20px no-repeat}
+.search{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--edge);margin-top:18px}
+.search .inp{border:0}
+.search:focus-within{border-bottom:2px solid var(--p)}
+.search svg{color:var(--s)}
+.field{display:block;margin-top:22px}
+.field>span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg button{flex:1;min-height:44px;border-radius:var(--rf);border:1px solid var(--line);text-align:center;font-size:15px;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--psoft);border-color:var(--p);color:var(--pt);font-weight:500}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
+.row>button.full{flex:1;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{width:52px;height:32px;border-radius:20px;background:var(--edge);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .18s}
+.sw[aria-checked=true]{background:var(--p)}.sw[aria-checked=true]::after{left:23px}
+.note{font-size:13px;color:var(--mute);margin-top:10px;display:flex;gap:8px;align-items:flex-start}
+.note svg{width:18px;height:18px;margin-top:1px;color:var(--s)}
+
+/* ---------- thanh tab ---------- */
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute)}
+.tabs button[aria-current=page]{color:var(--pt);font-weight:600}
+
+/* ---------- Tối nay ---------- */
+.exp{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px calc(var(--pad)*-1) 0;padding:2px var(--pad)}
+.exp::-webkit-scrollbar{display:none}
+.exp button{flex:none;min-height:56px;min-width:92px;padding:8px 12px;border-radius:var(--rf);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;line-height:1.25}
+.exp button b{font-weight:500}
+.exp button small{font-size:12px;color:var(--caution)}
+.exp button[aria-pressed=true]{border-color:var(--p);background:var(--psoft)}
+.exp button[aria-pressed=true] small{color:var(--pt)}
+.filterbar{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:14px}
+.rc{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);width:100%;min-height:88px}
+.rc .th{width:60px;height:60px;flex:none}
+.rc .tx{flex:1;min-width:0}
+.rc strong{display:block;font-weight:500;font-size:17px;line-height:1.3}
+.rc .meta{font-size:13px;color:var(--mute)}
+.why{font-size:14px;margin-top:3px;display:flex;gap:6px;align-items:center}
+.why.save{color:var(--pt)}
+.why.miss{color:var(--caution)}
+.why svg{width:16px;height:16px}
+.ad{border:1px dashed var(--edge);border-radius:var(--rf);margin:14px 0;padding:12px;display:flex;gap:12px;align-items:center;min-height:84px;color:var(--mute);font-size:14px}
+.ad b{font-size:11px;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--edge);border-radius:3px;padding:1px 5px;color:var(--mute)}
+.ad.banner{min-height:60px;justify-content:center;margin:20px 0 0}
+.empty{text-align:center;padding:24px 0 8px}
+.empty svg{width:120px;height:120px;color:var(--s)}
+.empty p{margin-top:6px}
+.cnt{font-size:13px;color:var(--mute);font-weight:400}
+
+/* ---------- Kho ---------- */
+.ptabs{display:flex;border-bottom:1px solid var(--line);margin:16px calc(var(--pad)*-1) 0;padding:0 var(--pad);overflow-x:auto;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;min-height:48px;padding:0 10px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.ptabs button:first-child{padding-left:0}
+.ptabs button[aria-selected=true]{color:var(--ink);border-color:var(--p);font-weight:500}
+.srow{position:relative;overflow:hidden;border-bottom:1px solid var(--line);margin:0 calc(var(--pad)*-1)}
+.srow .acts{position:absolute;inset:0 0 0 auto;display:flex}
+.srow .acts button{width:88px;color:#fff;font-weight:500;text-align:center;font-size:14px}
+.srow .acts .out{background:var(--s)}
+.srow .acts .toss{background:var(--bad)}
+.front{position:relative;background:var(--bg);display:flex;align-items:center;gap:12px;padding:10px var(--pad);min-height:72px;transition:transform .2s;touch-action:pan-y}
+.front.drag{transition:none}
+.front .ic{color:var(--s);width:26px;display:grid;place-items:center}
+.front .nm{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center}
+.front .nm strong{font-weight:500;font-size:16px}
+.front .nm small{font-size:13px;color:var(--mute)}
+.front .nm small.soon{color:var(--caution)}
+.front .nm small.over{color:var(--bad)}
+.lvl{min-height:48px;min-width:72px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:5px;font-size:12px;color:var(--mute)}
+.lvl .bars{display:flex;gap:3px}
+.lvl .bars i{width:18px;height:4px;border-radius:2px;background:var(--line)}
+.lvl .bars i.on{background:var(--s)}
+.lvl[data-l="1"] .bars i.on{background:var(--caution)}
+.ask{background:var(--ssoft);margin:0 calc(var(--pad)*-1);padding:12px var(--pad);font-size:14px}
+.ask div{display:flex;gap:8px;margin-top:8px}
+.ask button{min-height:44px;padding:0 14px;border-radius:var(--rf);border:1px solid var(--edge);background:var(--bg)}
+.hint{font-size:13px;color:var(--mute);margin-top:12px;display:flex;gap:6px;align-items:center}
+.hint svg{width:16px;height:16px}
+
+/* ---------- Thêm đồ ---------- */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.grid button{min-height:76px;border-radius:var(--rf);border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;text-align:center;padding:6px 2px;line-height:1.2;position:relative}
+.grid button svg{width:26px;height:26px;color:var(--s)}
+.grid button[aria-pressed=true]{border-color:var(--p);background:var(--psoft);color:var(--pt);font-weight:500}
+.grid button[aria-pressed=true] svg{color:var(--pt)}
+.grid button[aria-pressed=true]::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--p)}
+.tray .it{padding:14px 0;border-bottom:1px solid var(--line)}
+.tray .hd{display:flex;justify-content:space-between;align-items:center}
+.tray .hd strong{font-weight:500;font-size:16px}
+.tray .dt{font-size:14px;margin-top:2px}
+.tray .dt .est{color:var(--caution)}
+.adj{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.adj button{min-height:44px;min-width:52px;padding:0 10px;border-radius:var(--rf);border:1px solid var(--line)}
+.adj label{flex:1;min-width:150px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.adj input[type=date]{flex:1;min-width:0;height:44px;font-size:16px;border:1px solid var(--line);border-radius:var(--rf);padding:0 8px;background:var(--bg)}
+
+/* ---------- Món ăn ---------- */
+.fbtn{display:inline-flex;align-items:center;gap:6px}
+.fbtn .n{background:var(--onp);color:var(--pt);border-radius:9px;font-size:12px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.sub{font-size:13px;color:var(--mute);margin-top:14px}
+
+/* ---------- Chi tiết món ---------- */
+.hero{margin:6px calc(var(--pad)*-1) 0;height:170px;background:var(--ssoft);display:grid;place-items:center}
+.hero svg{width:150px;height:150px}
+.dmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.serv{display:flex;align-items:center;justify-content:space-between;margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:60px}
+.step2{display:flex;align-items:center;gap:4px}
+.step2 b{min-width:28px;text-align:center;font-weight:500;font-size:17px}
+.ing{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);padding:6px 0}
+.ing .dot{width:22px;height:22px;flex:none;display:grid;place-items:center}
+.ing .dot svg{width:20px;height:20px}
+.ing .nm{flex:1}
+.ing .nm small{display:block;font-size:12px}
+.ing .q{color:var(--mute);font-size:14px;text-align:right}
+.st-ok{color:var(--good)}.st-soon{color:var(--caution)}.st-miss{color:var(--bad)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);font-weight:500;color:var(--pt);min-width:16px}
+.safe{display:flex;gap:8px;margin-top:16px;font-size:14px;padding:12px;border-left:3px solid var(--caution);background:#fdf6ea}
+.safe svg{color:var(--caution);width:20px;height:20px}
+.twob{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- Chế độ nấu ---------- */
+.cookhd{display:flex;justify-content:space-between;align-items:center}
+.awake{font-size:13px;display:inline-flex;gap:6px;align-items:center;color:var(--s)}
+.awake svg{width:16px;height:16px}
+.prog{height:3px;background:var(--line);margin-top:14px}
+.prog i{display:block;height:100%;background:var(--p);transition:width .25s}
+.bigstep{font:500 28px/1.35 var(--font);letter-spacing:-.01em;margin-top:28px}
+.timer{margin-top:28px;display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.timer .clock{font:400 44px/1 var(--font);font-variant-numeric:tabular-nums;flex:1}
+.timer button{min-height:48px;padding:0 18px;border-radius:var(--rb);border:1px solid var(--p);color:var(--pt);font-weight:500}
+.timer.run .clock{color:var(--pt)}
+.timer.done .clock{color:var(--good)}
+
+/* ---------- Thêm món ---------- */
+.photo{margin-top:22px;height:120px;border:1px dashed var(--edge);border-radius:var(--rf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--s);width:100%}
+.mi{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:56px}
+.mi input{flex:1;min-width:0;border:0;height:48px;font-size:16px;background:none}
+.mi input:focus{outline:none}
+.mi .opt{min-height:36px;padding:0 10px;border-radius:var(--rtag);font-size:13px;border:1px solid var(--line);white-space:nowrap}
+.mi .opt[aria-pressed=true]{background:var(--psoft);border-color:var(--p);color:var(--pt)}
+.addrow{display:flex;align-items:center;gap:8px;color:var(--pt);min-height:48px;font-weight:500}
+
+/* ---------- Thông báo ---------- */
+.lock{align-items:center;background:linear-gradient(170deg,#1b2540,#0d1018)}
+.lock .tm{font:300 72px/1 var(--font);margin-top:40px;letter-spacing:-.02em}
+.lock .dd{margin-top:6px;opacity:.85}
+.notif{margin-top:48px;width:100%;background:#ffffffe6;color:#17181a;border-radius:18px;padding:14px;display:flex;gap:12px;text-align:left;min-height:80px}
+.notif .ap{width:38px;height:38px;border-radius:9px;background:var(--p);display:grid;place-items:center;color:#fff;flex:none}
+.notif b{font-weight:600;font-size:14px}
+.notif p{font-size:14px;line-height:1.35}
+.lock .tip{margin-top:20px;font-size:13px;opacity:.75;text-align:center}
+
+/* ---------- Bảng trượt, thanh báo ---------- */
+.shade{position:absolute;inset:0;background:#0000004d;z-index:20;display:flex;align-items:flex-end}
+.sheet{background:var(--bg);width:100%;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:10px var(--pad) 24px;animation:up .2s ease-out}
+.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.sheet h3{font:500 22px/1.3 var(--font)}
+.snack{position:absolute;left:12px;right:12px;bottom:72px;z-index:30;background:var(--ink);color:#fff;border-radius:var(--rf);display:flex;align-items:center;gap:4px;padding:4px 6px 4px 16px;min-height:52px;font-size:14px;animation:up .2s ease-out}
+.snack span{flex:1}
+.snack button{color:#9db7ff;font-weight:600;min-height:44px;padding:0 10px}
+.app.notabs .snack{bottom:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav class="jump" aria-label="Nhảy tới màn"><div class="sc" id="jump"></div></nav>
+<div class="app" id="app">
+  <main class="scr" id="view"></main>
+  <nav class="tabs" id="tabs" aria-label="Thanh chính"></nav>
+  <div id="layer"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id)
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+/* ---------- biểu tượng ---------- */
+const P={
+ pot:'M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2 11h20M9 7.5c0-1.5 1-2 1-3.5M14 7.5c0-1.5 1-2 1-3.5',
+ fridge:'M6 3h12v18H6zM6 10h12M9 6v2M9 13v3',
+ book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',
+ gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+ plus:'M12 5v14M5 12h14', minus:'M5 12h14',
+ back:'M15 5l-7 7 7 7', close:'M6 6l12 12M18 6L6 18',
+ search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+ heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+ clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+ filter:'M4 6h16M7 12h10M10 18h4',
+ check:'M5 12.5l4.5 4.5L19 7.5',
+ warn:'M12 4l9 16H3zM12 10v4M12 17v.5',
+ info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8v.5',
+ sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
+ swipe:'M20 12H6M10 8l-4 4 4 4',
+ leafsave:'M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8-8',
+ camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
+ next:'M9 5l7 7-7 7', bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+ // nguyên liệu
+ leaf:'M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8-8',
+ round:'M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM9 4.5l3 2.5 3-2.5',
+ egg:'M12 3c4 0 7 7 7 11a7 7 0 0 1-14 0c0-4 3-11 7-11z',
+ carton:'M8 3h8v4l2 3v11H6V10l2-3zM6 10h12',
+ meat:'M6 14a6 6 0 0 1 8-8l4 4a6 6 0 0 1-8 8zM10.5 10.5h.01',
+ fish:'M3 12c3-4 7-6 11-6 3 0 5 2 7 6-2 4-4 6-7 6-4 0-8-2-11-6zM16 11h.01',
+ grain:'M7 8h10l2 12H5zM9 8V5h6v3',
+ cheese:'M3 17l9-9 9 4v5zM3 17v3h18v-3M8 14h.01M14 15h.01',
+ box:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10',
+ bottle:'M10 3h4v4l2 3v11H8V10l2-3z',
+ jar:'M7 7h10v13H7zM8 4h8v3H8zM7 12h10'
+}
+const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`
+
+/* ---------- dữ liệu mẫu ---------- */
+const TODAY=new Date(2026,11,29)
+const DOW=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy']
+const dAt=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return d}
+const ddmm=n=>{const d=dAt(n);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
+const iso=n=>{const d=dAt(n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const fromIso=s=>Math.round((new Date(s+'T00:00')-TODAY)/864e5)
+const PL={tl:'Tủ lạnh',td:'Tủ đông',tk:'Tủ khô',gv:'Gia vị'}
+const LV=['','Sắp hết','Nửa','Đầy']
+let uid=1
+const mk=(n,i,p,lv,d,est=true,x={})=>({id:uid++,n,ic:i,p,lv,d,est,rem:1,...x})
+let INV=[
+ mk('Rau bina','leaf','tl',2,1), mk('Cà chua','round','tl',3,2), mk('Ức gà','meat','tl',3,2,false),
+ mk('Cơm nguội','grain','tl',2,2), mk('Sữa tươi','carton','tl',2,3,false), mk('Đậu phụ','box','tl',3,4,false),
+ mk('Hành lá','leaf','tl',1,5), mk('Trứng','egg','tl',2,12,false), mk('Phô mai','cheese','tl',1,20,false), mk('Sữa chua','carton','tl',2,-1,false),
+ mk('Tôm','fish','td',3,60), mk('Thịt bò xay','meat','td',2,85), mk('Đậu Hà Lan','round','td',1,170),
+ mk('Mì Ý','grain','tk',3,300,false), mk('Gạo','grain','tk',2,240), mk('Đậu gà hộp','box','tk',3,400,false), mk('Hành tây','round','tk',2,14), mk('Tỏi','round','tk',3,30),
+ mk('Nước mắm','bottle','gv',2,null,true,{ask:1}), mk('Xì dầu','bottle','gv',3,null), mk('Muối','jar','gv',3,null), mk('Dầu ô liu','bottle','gv',2,null),
+ mk('Bột cà ri','jar','gv',1,null), mk('Miso','jar','gv',2,null), mk('Ớt bột','jar','gv',3,null)
+]
+// danh mục để thêm đồ: tên, biểu tượng, nơi để, số ngày giữ gợi ý
+let CAT=[['Rau bina','leaf','tl',3],['Xà lách','leaf','tl',5],['Cà chua','round','tl',5],['Cà rốt','round','tl',21],['Dưa chuột','round','tl',7],['Nấm','round','tl',5],
+ ['Trứng','egg','tl',21],['Sữa tươi','carton','tl',7],['Sữa chua','carton','tl',10],['Phô mai','cheese','tl',21],['Đậu phụ','box','tl',5],['Ức gà','meat','tl',2],
+ ['Thịt bò xay','meat','tl',2],['Cá hồi','fish','tl',2],['Tôm','fish','td',90],['Chanh','round','tl',14],['Sả','leaf','tl',14],['Gừng','round','tl',21],
+ ['Hành tây','round','tk',30],['Tỏi','round','tk',60],['Khoai tây','round','tk',21],['Gạo','grain','tk',365],['Mì Ý','grain','tk',365],['Bánh mì','grain','tk',4],
+ ['Sữa dừa','box','tk',365],['Bánh tortilla','grain','tk',14],['Nước mắm','bottle','gv',null],['Xì dầu','bottle','gv',null]]
+const GEO={'Châu Á':{'Đông Á':['Nhật Bản','Hàn Quốc','Trung Quốc'],'Đông Nam Á':['Việt Nam','Thái Lan'],'Nam Á':['Ấn Độ']},
+ 'Châu Âu':{'Tây Âu':['Pháp'],'Nam Âu':['Ý','Tây Ban Nha','Hy Lạp']},'Châu Phi':{'Bắc Phi':['Tunisia','Ma-rốc']},
+ 'Châu Mỹ':{'Bắc Mỹ':['Mexico','Hoa Kỳ'],'Nam Mỹ':['Peru']},'Châu Đại Dương':{'Úc và New Zealand':['Úc']}}
+const geoOf=c=>{for(const ct in GEO)for(const rg in GEO[ct])if(GEO[ct][rg].includes(c))return[ct,rg];return['','']}
+// ing: [tên, lượng cho khẩu phần gốc, đơn vị, bắt buộc, số nấc trừ]
+const R=[
+ {id:1,n:'Trứng chiên rau bina',c:'Pháp',t:15,sv:2,veg:1,hue:0,ing:[['Trứng',3,'quả',1,1],['Rau bina',80,'g',1,1],['Phô mai',30,'g',0,1],['Dầu ô liu',1,'thìa',1,0],['Muối',1,'nhúm',1,0]],
+  steps:[['Rửa rau bina, để ráo, cắt khúc vừa ăn.'],['Đập trứng ra bát, thêm muối, đánh tan.'],['Đun nóng dầu, xào rau bina đến khi vừa mềm.',2],['Đổ trứng vào, rắc phô mai, để lửa nhỏ.',4],['Gấp đôi trứng, chờ trứng chín hẳn rồi lấy ra.']],safe:'Nấu đến khi trứng chín, không còn phần lỏng.'},
+ {id:2,n:'Cơm chiên trứng',c:'Trung Quốc',t:20,sv:2,veg:1,hue:1,ing:[['Cơm nguội',2,'bát',1,1],['Trứng',2,'quả',1,1],['Đậu Hà Lan',50,'g',0,1],['Hành lá',2,'cây',0,1],['Xì dầu',1,'thìa',1,0]],
+  steps:[['Đánh tan trứng, xới tơi cơm nguội.'],['Chiên trứng ở lửa lớn, đảo vụn rồi múc ra.',2],['Cho cơm và đậu Hà Lan vào chảo, đảo đều.',5],['Thêm trứng, xì dầu và hành lá, đảo thêm một phút.',1]],safe:'Nấu đến khi trứng chín, không còn phần lỏng.'},
+ {id:3,n:'Shakshuka cà chua trứng',c:'Tunisia',t:25,sv:2,veg:1,hue:2,ing:[['Cà chua',4,'quả',1,2],['Trứng',3,'quả',1,1],['Hành tây',1,'củ',1,1],['Tỏi',2,'tép',1,0],['Ớt bột',1,'thìa',0,0]],
+  steps:[['Thái hành tây, băm tỏi, cắt cà chua.'],['Phi hành tỏi đến khi thơm.',3],['Cho cà chua và ớt bột, đun liu riu đến khi sệt.',10],['Tạo bốn hốc, đập trứng vào, đậy nắp.',6],['Tắt bếp khi lòng trắng và lòng đỏ đã chín.']],safe:'Nấu đến khi trứng chín, không còn phần lỏng.'},
+ {id:4,n:'Canh cà chua trứng',c:'Việt Nam',t:15,sv:2,veg:0,hue:2,ing:[['Cà chua',2,'quả',1,1],['Trứng',2,'quả',1,1],['Hành lá',2,'cây',0,1],['Nước mắm',1,'thìa',1,0]],
+  steps:[['Cắt cà chua múi cau.'],['Xào cà chua cho mềm rồi thêm 600 ml nước.',3],['Nước sôi thì rót trứng đã đánh tan thành sợi.',2],['Nêm nước mắm, thêm hành lá, tắt bếp.']],safe:'Đun sôi lại sau khi cho trứng để trứng chín hẳn.'},
+ {id:5,n:'Cơm gà kiểu Peru',c:'Peru',t:40,sv:3,veg:0,hue:3,ing:[['Ức gà',300,'g',1,2],['Gạo',2,'chén',1,1],['Hành tây',1,'củ',1,1],['Tỏi',3,'tép',1,0],['Đậu Hà Lan',80,'g',0,1]],
+  steps:[['Cắt ức gà miếng vừa, ướp chút muối.'],['Áp chảo gà đến khi vàng các mặt.',6],['Phi hành tỏi, cho gạo vào đảo đều.',3],['Thêm nước, gà và đậu Hà Lan, đậy nắp nấu nhỏ lửa.',20],['Kiểm tra gà đã chín hẳn bên trong rồi tắt bếp.']],safe:'Thịt gà phải chín hẳn, không còn màu hồng bên trong.'},
+ {id:6,n:'Súp miso đậu phụ',c:'Nhật Bản',t:10,sv:2,veg:1,hue:4,ing:[['Đậu phụ',150,'g',1,1],['Miso',2,'thìa',1,0],['Hành lá',1,'cây',0,1]],
+  steps:[['Cắt đậu phụ hạt lựu.'],['Đun 500 ml nước đến khi gần sôi.',4],['Hoà miso với ít nước rồi đổ vào nồi.'],['Thêm đậu phụ và hành lá, tắt bếp trước khi sôi.',2]]},
+ {id:7,n:'Mì Ý sốt cà chua',c:'Ý',t:25,sv:2,veg:1,hue:2,ing:[['Mì Ý',200,'g',1,1],['Cà chua',3,'quả',1,1],['Tỏi',2,'tép',1,0],['Dầu ô liu',2,'thìa',1,0],['Húng quế',5,'lá',0,1]],
+  steps:[['Luộc mì trong nước muối.',10],['Phi tỏi với dầu ô liu.',1],['Cho cà chua vào, đun đến khi sệt.',8],['Trộn mì với sốt, thêm húng quế nếu có.']]},
+ {id:8,n:'Gà xào sả ớt',c:'Việt Nam',t:30,sv:2,veg:0,hue:3,ing:[['Ức gà',300,'g',1,2],['Sả',3,'cây',1,1],['Tỏi',2,'tép',1,0],['Nước mắm',1,'thìa',1,0],['Ớt bột',1,'nhúm',0,0]],
+  steps:[['Thái gà miếng nhỏ, băm sả và tỏi.'],['Ướp gà với nước mắm.',10],['Phi sả tỏi, cho gà vào xào lửa lớn.',8],['Nêm lại, rắc ớt, xào đến khi gà chín hẳn.']],safe:'Thịt gà phải chín hẳn, không còn màu hồng bên trong.'},
+ {id:9,n:'Quesadilla gà phô mai',c:'Mexico',t:15,sv:2,veg:0,hue:1,ing:[['Bánh tortilla',4,'cái',1,1],['Phô mai',80,'g',1,1],['Ức gà',150,'g',0,1],['Hành tây',0.5,'củ',0,1]],
+  steps:[['Xào chín gà và hành tây.',6],['Rải phô mai và gà lên nửa bánh, gấp lại.'],['Áp chảo mỗi mặt đến khi vàng giòn.',4]],safe:'Thịt gà phải chín hẳn, không còn màu hồng bên trong.'},
+ {id:10,n:'Tôm nướng tỏi chanh',c:'Úc',t:20,sv:2,veg:0,hue:0,ing:[['Tôm',300,'g',1,1],['Tỏi',4,'tép',1,0],['Chanh',1,'quả',1,1],['Dầu ô liu',2,'thìa',1,0]],
+  steps:[['Rã đông tôm trong ngăn mát.'],['Trộn tôm với tỏi băm, dầu ô liu.'],['Nướng hoặc áp chảo đến khi tôm đỏ và chín đều.',6],['Vắt chanh khi dọn ra.']],safe:'Tôm phải chín đều, thịt trắng đục.'},
+ {id:11,n:'Cà ri đậu gà',c:'Ấn Độ',t:35,sv:3,veg:1,hue:1,ing:[['Đậu gà hộp',1,'hộp',1,1],['Hành tây',1,'củ',1,1],['Sữa dừa',200,'ml',1,1],['Bột cà ri',2,'thìa',1,0],['Gạo',1,'chén',0,1]],
+  steps:[['Phi hành tây với bột cà ri.',4],['Cho đậu gà và sữa dừa, đun nhỏ lửa.',15],['Ăn cùng cơm trắng.']]},
+ {id:12,n:'Cháo gà gừng của nhà',c:'Việt Nam',t:45,sv:3,veg:0,hue:3,mine:1,ing:[['Gạo',1,'chén',1,1],['Ức gà',200,'g',1,1],['Gừng',1,'củ nhỏ',1,1],['Hành lá',2,'cây',0,1],['Nước mắm',1,'thìa',1,0]],
+  steps:[['Vo gạo, rang sơ cho thơm.',4],['Nấu gạo với 1,5 lít nước đến khi nhừ.',30],['Luộc gà với gừng, xé nhỏ.',15],['Cho gà vào cháo, nêm nước mắm, thêm hành.']],safe:'Thịt gà phải chín hẳn, không còn màu hồng bên trong.'},
+ {id:13,n:'Bibimbap rau trộn',c:'Hàn Quốc',t:35,sv:2,veg:0,hue:4,ing:[['Gạo',1,'chén',1,1],['Rau bina',100,'g',1,1],['Cà rốt',1,'củ',1,1],['Thịt bò xay',150,'g',1,1],['Trứng',2,'quả',1,1]],
+  steps:[['Nấu cơm.',20],['Chần rau bina, xào cà rốt và thịt bò.',8],['Ốp trứng chín.',4],['Xếp tất cả lên cơm, trộn đều khi ăn.']],safe:'Thịt bò xay và trứng phải nấu chín hẳn.'},
+ {id:14,n:'Salad Hy Lạp',c:'Hy Lạp',t:10,sv:2,veg:1,hue:0,ing:[['Cà chua',2,'quả',1,1],['Dưa chuột',1,'quả',1,1],['Hành tây',0.5,'củ',1,1],['Phô mai feta',100,'g',1,1],['Dầu ô liu',2,'thìa',1,0]],
+  steps:[['Cắt rau củ miếng lớn.'],['Thêm phô mai và dầu ô liu, trộn nhẹ.']]},
+ {id:15,n:'Tortilla khoai tây',c:'Tây Ban Nha',t:40,sv:4,veg:1,hue:1,ing:[['Khoai tây',3,'củ',1,1],['Trứng',5,'quả',1,1],['Hành tây',1,'củ',1,1],['Dầu ô liu',4,'thìa',1,0]],
+  steps:[['Thái mỏng khoai tây và hành.'],['Chiên liu riu đến khi mềm.',15],['Trộn với trứng, đổ lại vào chảo.',8],['Lật mặt, chiên đến khi trứng chín hẳn.',5]],safe:'Nấu đến khi trứng chín, không còn phần lỏng.'},
+]
+let FAV=new Set([3,6]), COOKED={}, HIST=null, NOEAT=['Rau mùi']
+const findInv=n=>INV.find(i=>i.n===n)
+const has=n=>{const i=findInv(n);return i&&(i.d===null||i.d>=0)?i:null}
+function evalR(r){
+ const miss=r.ing.filter(g=>g[3]&&!has(g[0])).map(g=>g[0])
+ const save=r.ing.map(g=>has(g[0])).filter(i=>i&&i.d!==null&&i.d<=3).sort((a,b)=>a.d-b.d)
+ let score=save.reduce((s,i)=>s+(4-i.d)*2,0)
+ if(COOKED[r.id]) score-=10
+ return{miss,save,score}
+}
+const daysTxt=d=>d===0?'hết hạn hôm nay':d<0?`quá hạn ${-d} ngày`:`còn ${d} ngày`
+
+/* ---------- hình món ăn (SVG tự vẽ) ---------- */
+const HUES=[['#9cb37f','#d9634c','#f2d27a'],['#e9c36a','#b98a4e','#8fae6b'],['#d9634c','#f0e2c0','#a6bf7c'],['#d6a774','#8fae6b','#efe6d2'],['#e9e2cf','#7f9f6a','#c58b5a']]
+function dish(r,big){
+ const h=HUES[r.hue||0], s=r.id*37
+ const blob=(k,cx,cy,rr,c)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rr}" ry="${rr*.78}" transform="rotate(${(s*k)%180} ${cx} ${cy})" fill="${c}"/>`
+ return `<svg viewBox="0 0 100 100" class="${big?'':'th'}" aria-hidden="true">
+ <circle cx="50" cy="50" r="46" fill="#fff" stroke="#c9ced8" stroke-width="1.2"/>
+ <circle cx="50" cy="50" r="34" fill="#f6f4ef" stroke="#e3e3e5"/>
+ ${blob(1,42,44,15,h[0])}${blob(2,60,52,13,h[1])}${blob(3,46,62,10,h[2])}
+ <circle cx="${55+s%8}" cy="${38+s%6}" r="3" fill="${h[1]}"/><circle cx="34" cy="${55+s%5}" r="2.5" fill="${h[2]}"/>
+ </svg>`
+}
+
+/* ---------- trạng thái chung ---------- */
+const S={scr:'tonight',hist:[],pick:null,emptyMode:false,fromNotif:false,ptab:'tl',detail:1,serv:null,cook:0,q:'',
+ F:{ct:null,rg:null,c:null,t:0,veg:false,mine:false,fav:false},add:new Map(),addQ:'',quick:new Set(),notifAsked:false,
+ set:{time:'18:00',before:1,unit:'met',lang:'Tiếng Việt',ads:true},mine:{ing:[['',1],['',0]],steps:['','']},timer:null}
+const TABS=[['tonight','Tối nay','pot'],['pantry','Kho','fridge'],['recipes','Món ăn','book'],['settings','Cài đặt','gear']]
+const JUMP=[['tonight','Tối nay'],['empty','Tối nay · kho trống'],['notif','Thông báo nhắc hạn'],['pantry','Kho'],['edit','Sửa đồ'],['add','Thêm đồ'],
+ ['recipes','Món ăn'],['filter','Bộ lọc món'],['detail','Chi tiết món'],['cook','Chế độ nấu'],['mine','Thêm món của tôi'],['settings','Cài đặt']]
+let jumpKey='tonight'
+
+function go(scr,push=true){
+ if(push&&S.scr!==scr) S.hist.push(S.scr)
+ if(S.scr==='cook'&&scr!=='cook') stopTimer()
+ S.scr=scr; closeLayer(); render(); $('view').scrollTop=0
+}
+function back(){ go(S.hist.pop()||'tonight',false) }
+function jump(k){
+ jumpKey=k; S.hist=[]; S.emptyMode=false; S.fromNotif=false
+ if(k==='empty'){S.emptyMode=true;S.quick=new Set();go('tonight',false)}
+ else if(k==='edit'){S.ptab='tl';go('pantry',false);openEdit(INV.find(i=>i.n==='Rau bina')||INV[0])}
+ else if(k==='filter'){go('recipes',false);openFilter()}
+ else if(k==='detail'){S.detail=1;S.serv=null;go('detail',false)}
+ else if(k==='cook'){S.detail=1;S.cook=0;go('cook',false)}
+ else if(k==='add'){S.hist=['pantry'];go('add',false)}
+ else if(k==='mine'){S.hist=['recipes'];go('mine',false)}
+ else go(k,false)
+ drawJump()
+}
+function drawJump(){ $('jump').innerHTML=JUMP.map(([k,n])=>`<button data-jump="${k}" aria-pressed="${k===jumpKey}">${n}</button>`).join('') }
+
+function render(){
+ const v=$('view'), tab=TABS.some(t=>t[0]===S.scr)
+ v.className='scr'+(S.scr==='notif'?' dark lock':'')
+ $('tabs').hidden=!tab; $('app').classList.toggle('notabs',!tab)
+ $('tabs').innerHTML=TABS.map(([k,n,i])=>`<button data-tab="${k}" ${S.scr===k?'aria-current="page"':''}>${ic(i)}${n}</button>`).join('')
+ v.innerHTML=VIEWS[S.scr]()
+ after[S.scr]?.()
+}
+const after={}
+const back_=(label='Quay lại',icon='back')=>`<button class="icb back" data-act="back" aria-label="${label}">${ic(icon)}</button>`
+
+/* ---------- 1. Tối nay ---------- */
+function recCard(r,e){
+ const why=e.miss.length?`<span class="why miss">${ic('plus')}Thiếu ${esc(e.miss[0].toLowerCase())}</span>`
+  :e.save.length?`<span class="why save">${ic('leafsave')}Cứu ${e.save.slice(0,2).map(i=>i.n.toLowerCase()).join(', ')}, ${daysTxt(e.save[0].d)}</span>`
+  :`<span class="why mute">${ic('check')}Đủ đồ trong kho</span>`
+ const rec=COOKED[r.id]?' · <span>vừa nấu</span>':''
+ return `<button class="rc" data-open="${r.id}">${dish(r)}<span class="tx"><strong>${esc(r.n)}</strong><span class="meta">${esc(r.c)} · ${r.t} phút${r.mine?' · món của tôi':''}${rec}</span>${why}</span></button>`
+}
+const adNative=()=>`<div class="ad" role="note"><b>Quảng cáo</b><span>Ô quảng cáo native, có nhãn rõ ràng</span></div>`
+function vTonight(){
+ const d=TODAY, head=`<div class="top"><div><div class="mute">${DOW[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}</div><h1>Tối nay nấu gì?</h1></div>
+  <button class="icb line" data-act="add" aria-label="Thêm đồ vào kho">${ic('plus')}</button></div>`
+ if(S.emptyMode||!INV.length) return head+vEmpty()
+ const exp=INV.filter(i=>i.d!==null&&i.d>=0&&i.d<=3).sort((a,b)=>a.d-b.d)
+ let list=R.map(r=>({r,e:evalR(r)})).filter(x=>x.e.miss.length<=1)
+ if(S.pick) list=list.filter(x=>x.r.ing.some(g=>g[0]===S.pick))
+ list.sort((a,b)=>b.e.score-a.e.score||a.r.t-b.r.t)
+ const now=list.filter(x=>!x.e.miss.length), one=list.filter(x=>x.e.miss.length===1)
+ let n=0,ads=0
+ const card=x=>{ n++; let h=recCard(x.r,x.e); if(!S.fromNotif&&ads<2&&(n===4||(n>4&&(n-4)%8===0))){ads++;h+=adNative()} return h }
+ return head+
+ `<h2 style="margin-top:22px">Sắp hết hạn</h2>
+  <div class="exp" role="group" aria-label="Đồ sắp hết hạn">${exp.map(i=>`<button data-pick="${esc(i.n)}" aria-pressed="${S.pick===i.n}"><b>${esc(i.n)}</b><small>${daysTxt(i.d)}</small></button>`).join('')||'<span class="mute small">Không có đồ nào sắp hết hạn.</span>'}</div>
+  ${S.pick?`<div class="filterbar"><span>Món dùng <b style="font-weight:500">${esc(S.pick.toLowerCase())}</b></span><button class="link" data-act="unpick">Xem tất cả</button></div>`:''}
+  <h2>Nấu được ngay <span class="cnt">· ${now.length} món</span></h2>
+  ${now.map(card).join('')||'<p class="mute small" style="padding:12px 0">Chưa có món đủ đồ.</p>'}
+  <h2>Thiếu 1 thứ <span class="cnt">· ${one.length} món</span></h2>
+  ${one.map(card).join('')||'<p class="mute small" style="padding:12px 0">Không có món nào.</p>'}
+  <p class="note">${ic('info')}<span>Hạn trong app là ước tính. Luôn xem bao bì và tình trạng đồ trước khi nấu.</span></p>`
+}
+const QUICK=['Trứng','Hành tây','Tỏi','Cà chua','Gạo','Mì Ý','Sữa tươi','Khoai tây','Cà rốt','Ức gà','Đậu phụ','Nước mắm']
+function vEmpty(){
+ return `<div class="empty"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="34" y="14" width="52" height="92" rx="4"/><path d="M34 46h52M42 28v8M42 56v12"/><path d="M86 46l18-8v62l-18 6" stroke-dasharray="3 4"/><circle cx="60" cy="80" r="5" stroke="var(--p)"/><path d="M52 32h20" stroke="var(--p)"/></svg>
+  <p style="font-weight:500;font-size:18px">Kho đang trống</p><p class="mute">Chọn nhanh những thứ nhà bạn hay có. Hạn sẽ được điền sẵn, bạn sửa sau.</p></div>
+  <div class="chips wrap" style="margin-top:12px">${QUICK.map(n=>`<button class="chip" data-quick="${n}" aria-pressed="${S.quick.has(n)}">${S.quick.has(n)?ic('check'):''}${n}</button>`).join('')}</div>
+  <div class="foot"><button class="btn" data-act="quickadd" ${S.quick.size?'':'disabled'}>Thêm ${S.quick.size||''} thứ vào kho</button>
+  <button class="btn ghost" data-act="add">Tìm thêm đồ khác</button></div>`
+}
+
+/* ---------- Thông báo ---------- */
+function vNotif(){
+ const e=INV.filter(i=>i.d!==null&&i.d>=0&&i.d<=S.set.before+1).sort((a,b)=>a.d-b.d)
+ return `<div class="tm">${S.set.time}</div><div class="dd">${DOW[TODAY.getDay()]}, ${TODAY.getDate()} tháng ${TODAY.getMonth()+1}</div>
+ <button class="notif" data-act="opennotif"><span class="ap">${ic('pot')}</span><span><b>Cook This First</b> <span class="small" style="color:#555">· bây giờ</span>
+ <p>${esc(e[0]?.n||'Rau bina')} ${daysTxt(e[0]?.d??1)}${e.length>1?`, thêm ${e.length-1} thứ sắp hết hạn`:''}. Chạm để xem món dùng được.</p></span></button>
+ <p class="tip">Một thông báo gộp mỗi ngày. Chạm vào để mở thẳng các món dùng đồ đó.</p>`
+}
+
+/* ---------- 2. Kho ---------- */
+function invSub(i){
+ if(i.p==='gv') return `<small>${LV[i.lv]}</small>`
+ const cls=i.d<0?'over':i.d<=3?'soon':''
+ const tail=i.d<0?' · xem bao bì và tình trạng':i.est?' · ước tính':' · theo bao bì'
+ return `<small class="${cls}">${i.d<0?daysTxt(i.d):`Hạn ${ddmm(i.d)} · ${daysTxt(i.d)}`}${tail}</small>`
+}
+function vPantry(){
+ const items=INV.filter(i=>i.p===S.ptab).sort((a,b)=>(a.d??1e4)-(b.d??1e4)||a.n.localeCompare(b.n,'vi'))
+ const cnt=k=>INV.filter(i=>i.p===k).length
+ return `<div class="top"><h1>Kho</h1><button class="icb line" data-act="add" aria-label="Thêm đồ">${ic('plus')}</button></div>
+ <div class="ptabs" role="tablist">${Object.entries(PL).map(([k,n])=>`<button role="tab" data-ptab="${k}" aria-selected="${S.ptab===k}">${n} <span class="cnt">${cnt(k)}</span></button>`).join('')}</div>
+ <p class="hint">${S.ptab==='gv'?'Gia vị không bị trừ mỗi lần nấu':'Xếp theo hạn, gần hết hạn ở trên'}</p>
+ <div id="plist">${items.map(i=>`
+  <div class="srow" data-id="${i.id}"><div class="acts"><button class="out" data-swact="out">Đã hết</button><button class="toss" data-swact="toss">Đã bỏ</button></div>
+  <div class="front"><span class="ic">${ic(i.ic)}</span>
+   <button class="nm" data-edit="${i.id}" aria-label="Sửa ${esc(i.n)}"><strong>${esc(i.n)}</strong>${invSub(i)}</button>
+   <button class="lvl" data-lvl="${i.id}" data-l="${i.lv}" aria-label="Mức ${LV[i.lv]}, chạm để đổi"><span class="bars">${[1,2,3].map(k=>`<i class="${k<=i.lv?'on':''}"></i>`).join('')}</span>${LV[i.lv]}</button>
+  </div></div>
+  ${i.ask&&S.ptab==='gv'?`<div class="ask">Đã nấu khoảng 10 lần với ${esc(i.n.toLowerCase())}. Còn nhiều không?<div><button data-askok="${i.id}">Còn nhiều</button><button data-asklow="${i.id}">Sắp hết</button></div></div>`:''}`).join('')
+  ||'<p class="mute" style="padding:24px 0">Chưa có gì ở đây.</p>'}</div>
+ <p class="hint">${ic('swipe')}Vuốt sang trái để báo đã hết hoặc đã bỏ. Chạm thanh mức để đổi.</p>`
+}
+after.pantry=()=>{
+ document.querySelectorAll('.front').forEach(f=>{
+  let x0=null,y0=0,dx=0,base=0,dragging=false
+  f.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;dx=0;dragging=false;base=f.classList.contains('open')?-176:0})
+  f.addEventListener('pointermove',e=>{ if(x0===null)return; const mx=e.clientX-x0,my=e.clientY-y0
+   if(!dragging&&Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)){dragging=true;f.classList.add('drag');try{f.setPointerCapture(e.pointerId)}catch{}}
+   if(dragging){dx=mx;f.style.transform=`translateX(${Math.min(0,Math.max(-200,base+dx))}px)`} })
+  const end=()=>{ if(x0===null)return; x0=null; f.classList.remove('drag')
+   if(dragging){ const open=base+dx<-70; document.querySelectorAll('.front.open').forEach(o=>{if(o!==f){o.classList.remove('open');o.style.transform=''}})
+    f.classList.toggle('open',open); f.style.transform=open?'translateX(-176px)':''; f.dataset.moved=1; setTimeout(()=>delete f.dataset.moved,50) } }
+  f.addEventListener('pointerup',end); f.addEventListener('pointercancel',end)
+ })
+}
+
+/* ---------- Bảng sửa đồ ---------- */
+let EDIT=null
+function openEdit(i){
+ EDIT={id:i.id,d:i.d,est:i.est,p:i.p,rem:i.rem}
+ const draw=()=>{
+  const it=INV.find(x=>x.id===EDIT.id)
+  sheet(`<h3>${esc(it.n)}</h3>
+  ${EDIT.p==='gv'?'<p class="note">Gia vị không có hạn theo ngày.</p>':`
+  <div class="field"><span>Hạn dùng</span><div style="font-size:17px;margin-top:6px">${ddmm(EDIT.d)}/2026 · ${daysTxt(EDIT.d)} <span class="small" style="color:${EDIT.est?'var(--caution)':'var(--mute)'}">${EDIT.est?'· ước tính':'· theo bao bì'}</span></div>
+   <div class="adj"><button data-ed="1">+1</button><button data-ed="3">+3</button><button data-ed="7">+7</button>
+   <label>Ngày in trên bao bì<input type="date" data-edate value="${iso(EDIT.d)}"></label></div></div>`}
+  <div class="field"><span>Nơi để</span><div class="seg">${Object.entries(PL).map(([k,n])=>`<button data-ep="${k}" aria-pressed="${EDIT.p===k}">${n}</button>`).join('')}</div></div>
+  ${EDIT.p==='gv'?'':`<div class="field"><span>Nhắc trước</span><div class="seg">${[0,1,2,3].map(k=>`<button data-er="${k}" aria-pressed="${EDIT.rem===k}">${k?k+' ngày':'Không nhắc'}</button>`).join('')}</div></div>`}
+  <p class="note">${ic('info')}<span>Hạn gợi ý chỉ là ước tính. Khi nghi ngờ, hãy xem bao bì và tình trạng đồ.</span></p>
+  <div class="foot"><button class="btn" data-act="saveedit">Lưu</button></div>`,draw)
+ }
+ draw()
+}
+let sheetRedraw=null
+function sheet(html,redraw){ sheetRedraw=redraw||null; $('layer').innerHTML=`<div class="shade" data-act="shade"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>` }
+function closeLayer(){ $('layer').innerHTML=''; sheetRedraw=null }
+let snackT
+function snack(msg,btns=[]){ clearTimeout(snackT)
+ const el=document.createElement('div'); el.className='snack'; el.setAttribute('role','status')
+ el.innerHTML=`<span>${msg}</span>`+btns.map(([n,a])=>`<button data-act="${a}">${n}</button>`).join('')
+ document.querySelector('.snack')?.remove(); $('app').append(el); snackT=setTimeout(()=>el.remove(),6000) }
+
+/* ---------- 3. Thêm đồ ---------- */
+function addRes(){
+ const q=S.addQ.trim().toLowerCase(), list=CAT.filter(c=>!q||c[0].toLowerCase().includes(q))
+ return `<div class="grid">${list.map(c=>`<button data-sel="${esc(c[0])}" aria-pressed="${S.add.has(c[0])}">${ic(c[1])}${esc(c[0])}</button>`).join('')}</div>
+ ${q&&!CAT.some(c=>c[0].toLowerCase()===q)?`<button class="addrow" data-act="custom">${ic('plus')}Tạo nguyên liệu riêng “${esc(S.addQ.trim())}”</button>`:''}`
+}
+function vAdd(){
+ const sel=[...S.add.entries()]
+ return `<div class="top">${back_('Đóng','close')}<h1 style="font-size:24px;flex:1;margin-top:6px">Thêm đồ</h1></div>
+ <div class="search">${ic('search')}<input class="inp" id="addq" placeholder="Tìm nguyên liệu" value="${esc(S.addQ)}" autocomplete="off"></div>
+ <div id="addres">${addRes()}</div>
+ ${sel.length?`<h2>Đã chọn ${sel.length} thứ</h2><div class="tray">${sel.map(([n,o])=>`<div class="it"><div class="hd"><strong>${esc(n)}</strong>
+   <button class="icb" data-unsel="${esc(n)}" aria-label="Bỏ ${esc(n)}">${ic('close')}</button></div>
+   ${o.d===null?'<div class="dt mute">Gia vị · không cần hạn</div>':`<div class="dt">Hạn ${ddmm(o.d)} · ${daysTxt(o.d)} ${o.est?'<span class="est">· ước tính</span>':'<span class="mute">· theo bao bì</span>'}</div>
+   <div class="adj"><button data-plus="${esc(n)}" data-n="1">+1</button><button data-plus="${esc(n)}" data-n="3">+3</button><button data-plus="${esc(n)}" data-n="7">+7</button>
+   <label>Ngày trên bao bì<input type="date" data-adate="${esc(n)}" value="${iso(o.d)}"></label></div>`}</div>`).join('')}</div>
+   <p class="note">${ic('info')}<span>Hạn gợi ý dựa trên hướng dẫn bảo quản chung, chỉ là ước tính.</span></p>`:'<p class="hint">Chọn nhiều thứ một lúc, ví dụ sau khi đi chợ về.</p>'}
+ <div class="foot sticky-foot"><button class="btn" data-act="doadd" ${sel.length?'':'disabled'}>${sel.length?`Thêm ${sel.length} thứ vào kho`:'Chọn đồ để thêm'}</button></div>`
+}
+after.add=()=>{ const i=$('addq'); i.oninput=()=>{S.addQ=i.value;$('addres').innerHTML=addRes()} }
+
+/* ---------- 4. Món ăn ---------- */
+function filtered(){
+ const F=S.F,q=S.q.trim().toLowerCase()
+ return R.filter(r=>{const [ct,rg]=geoOf(r.c)
+  return (!q||r.n.toLowerCase().includes(q)||r.c.toLowerCase().includes(q))&&(!F.ct||F.ct===ct)&&(!F.rg||F.rg===rg)&&(!F.c||F.c===r.c)
+   &&(!F.t||r.t<=F.t)&&(!F.veg||r.veg)&&(!F.mine||r.mine)&&(!F.fav||FAV.has(r.id)) })
+}
+const fCount=()=>{const F=S.F;return [F.ct,F.t,F.veg,F.mine,F.fav].filter(Boolean).length}
+function vRecipes(){
+ const F=S.F, n=fCount()
+ return `<div class="top"><h1>Món ăn</h1><button class="icb line" data-act="mine" aria-label="Thêm món của tôi">${ic('plus')}</button></div>
+ <div class="search">${ic('search')}<input class="inp" id="rq" placeholder="Tìm món hoặc nước" value="${esc(S.q)}" autocomplete="off"></div>
+ <div class="chips" style="margin-top:14px">
+  <button class="chip fbtn" data-act="filter" aria-pressed="${n>0}">${ic('filter')}Bộ lọc${n?`<span class="n">${n}</span>`:''}</button>
+  <button class="chip" data-qf="veg" aria-pressed="${F.veg}">Món chay</button>
+  <button class="chip" data-qf="t20" aria-pressed="${F.t===20}">Dưới 20 phút</button>
+  <button class="chip" data-qf="mine" aria-pressed="${F.mine}">Món của tôi</button>
+  <button class="chip" data-qf="fav" aria-pressed="${F.fav}">Yêu thích</button></div>
+ ${F.c||F.rg||F.ct?`<p class="sub">${[F.ct,F.rg,F.c].filter(Boolean).join(' › ')} · <button class="link" data-act="cleargeo" style="min-height:32px">Bỏ chọn</button></p>`:''}
+ <div id="rlist">${rList()}</div>
+ <div class="ad banner" role="note"><b>Quảng cáo</b><span>Banner cuối danh sách</span></div>`
+}
+function rList(){ const L=filtered()
+ return `<p class="sub">${L.length} món${S.q||fCount()?'':' (bản thật có 120 món, demo hiện một phần)'}</p>`+
+  (L.map(r=>recCard(r,evalR(r))).join('')||'<p class="mute" style="padding:20px 0">Không có món nào khớp. Thử bỏ bớt bộ lọc.</p>') }
+after.recipes=()=>{ const i=$('rq'); i.oninput=()=>{S.q=i.value;$('rlist').innerHTML=rList()} }
+function openFilter(){
+ const draw=()=>{ const F=S.F, regs=F.ct?Object.keys(GEO[F.ct]):[], cs=F.rg?GEO[F.ct][F.rg]:[]
+  const grp=(title,arr,key,cur)=>`<div class="field"><span>${title}</span><div class="chips wrap" style="margin-top:8px">${arr.map(x=>`<button class="chip" data-geo="${key}" data-v="${esc(x)}" aria-pressed="${cur===x}">${esc(x)}</button>`).join('')}</div></div>`
+  sheet(`<div class="top"><h3>Bộ lọc</h3><button class="link" data-act="clearf">Xoá hết</button></div>
+  ${grp('Châu lục',Object.keys(GEO),'ct',F.ct)}
+  ${F.ct?grp('Vùng',regs,'rg',F.rg):''}
+  ${F.rg?grp('Nước hoặc vùng lãnh thổ',cs,'c',F.c):''}
+  <div class="field"><span>Thời gian nấu</span><div class="seg">${[[0,'Tất cả'],[20,'≤ 20 phút'],[40,'≤ 40 phút']].map(([v,n])=>`<button data-ft="${v}" aria-pressed="${F.t===v}">${n}</button>`).join('')}</div></div>
+  ${[['veg','Món chay'],['mine','Món của tôi'],['fav','Yêu thích']].map(([k,n])=>`<div class="row"><span>${n}</span><button class="sw" role="switch" data-fs="${k}" aria-checked="${F[k]}" aria-label="${n}"></button></div>`).join('')}
+  <div class="foot"><button class="btn" data-act="applyf">Xem ${filtered().length} món</button></div>`,draw) }
+ draw()
+}
+
+/* ---------- 5. Chi tiết món ---------- */
+const fmtQ=(a,u,k)=>{let v=a*k; v=v>=10?Math.round(v/5)*5:Math.round(v*2)/2; return `${String(v).replace('.',',')} ${u}`}
+function vDetail(){
+ const r=R.find(x=>x.id===S.detail), e=evalR(r), sv=S.serv||r.sv, k=sv/r.sv
+ const row=g=>{ const it=has(g[0]), raw=findInv(g[0])
+  let st,cls,icn
+  if(!it){st=raw&&raw.d<0?'Quá hạn, không tính':'Thiếu';cls='st-miss';icn='close'}
+  else if(it.d!==null&&it.d<=3){st=`Sắp hết hạn · ${daysTxt(it.d)}`;cls='st-soon';icn='warn'}
+  else{st=it.p==='gv'?'Có (gia vị)':`Có · ${LV[it.lv].toLowerCase()}`;cls='st-ok';icn='check'}
+  return `<div class="ing"><span class="dot ${cls}">${ic(icn)}</span><span class="nm">${esc(g[0])}${g[3]?'':' <span class="mute small">(tuỳ chọn)</span>'}<small class="${cls}">${st}</small></span><span class="q">${fmtQ(g[1],g[2],k)}</span></div>` }
+ const ok=!e.miss.length
+ return `<div class="top">${back_()}<button class="icb" data-fav="${r.id}" aria-pressed="${FAV.has(r.id)}" aria-label="${FAV.has(r.id)?'Bỏ yêu thích':'Yêu thích'}" style="color:${FAV.has(r.id)?'var(--p)':'inherit'}">${FAV.has(r.id)?ic('heart').replace('<path','<path fill="currentColor"'):ic('heart')}</button></div>
+ <div class="hero">${dish(r,1)}</div>
+ <h1 style="margin-top:18px;font-size:28px">${esc(r.n)}</h1>
+ <div class="dmeta"><span class="tag">${esc(r.c)}</span><span class="tag">${ic('clock').replace('class="i"','class="i" style="width:14px;height:14px"')}${r.t} phút</span>${r.veg?'<span class="tag">Chay</span>':''}${r.mine?'<span class="tag">Món của tôi</span>':''}</div>
+ ${e.save.length?`<p class="why save" style="margin-top:12px">${ic('leafsave')}Cứu ${e.save.map(i=>i.n.toLowerCase()).join(', ')}</p>`:''}
+ ${e.miss.length?`<p class="why miss" style="margin-top:12px">${ic('plus')}Còn thiếu: ${e.miss.map(x=>x.toLowerCase()).join(', ')}</p>`:''}
+ <div class="serv"><span>Khẩu phần</span><div class="step2"><button class="icb line" data-serv="-1" aria-label="Bớt khẩu phần">${ic('minus')}</button><b>${sv}</b><button class="icb line" data-serv="1" aria-label="Thêm khẩu phần">${ic('plus')}</button></div></div>
+ <h2>Nguyên liệu</h2>${r.ing.map(row).join('')}
+ <h2>Các bước</h2><ol class="steps">${r.steps.map(s=>`<li><span>${esc(s[0])}${s[1]?` <span class="mute small">· ${s[1]} phút</span>`:''}</span></li>`).join('')}</ol>
+ ${r.safe?`<div class="safe">${ic('warn')}<span>${esc(r.safe)}</span></div>`:''}
+ <div class="foot sticky-foot"><div class="twob"><button class="btn ghost" data-act="cook">Bắt đầu nấu</button><button class="btn" data-act="cooked" ${ok?'':'disabled'}>${ic('check')}Đã nấu</button></div>
+ ${ok?'':'<p class="small mute" style="text-align:center">Thêm đồ còn thiếu vào kho để bấm Đã nấu</p>'}</div>`
+}
+function doCooked(){
+ const r=R.find(x=>x.id===S.detail), k=(S.serv||r.sv)/r.sv
+ HIST={inv:JSON.parse(JSON.stringify(INV)),cooked:{...COOKED},changed:[]}
+ r.ing.forEach(g=>{ const it=has(g[0]); if(!it||it.p==='gv'||!g[4])return
+  const step=Math.max(1,Math.round(g[4]*Math.min(k,1.5)))
+  HIST.changed.push(it.n); it.lv-=step; if(it.lv<=0) INV=INV.filter(x=>x!==it) })
+ COOKED[r.id]=1; render()
+ snack(`Đã trừ ${HIST.changed.length} thứ`,[['Hoàn tác','undo'],['Chỉnh','adjust']])
+}
+
+/* ---------- Chế độ nấu ---------- */
+let tLeft=0
+function vCook(){
+ const r=R.find(x=>x.id===S.detail), st=r.steps[S.cook], last=S.cook===r.steps.length-1
+ if(!S.timer) tLeft=(st[1]||0)*60
+ return `<div class="cookhd">${back_('Thoát chế độ nấu','close')}<span class="awake">${ic('sun')}Màn hình luôn sáng</span></div>
+ <p class="mute" style="margin-top:6px">${esc(r.n)} · Bước ${S.cook+1}/${r.steps.length}</p>
+ <div class="prog"><i style="width:${(S.cook+1)/r.steps.length*100}%"></i></div>
+ <p class="bigstep">${esc(st[0])}</p>
+ ${st[1]?`<div class="timer" id="timer"><span class="clock" id="clock">${mmss(tLeft)}</span><button data-act="timer" id="tbtn">${S.timer?'Dừng':'Hẹn giờ'}</button></div>`:''}
+ ${last&&r.safe?`<div class="safe">${ic('warn')}<span>${esc(r.safe)}</span></div>`:''}
+ <div class="foot"><div class="twob"><button class="btn ghost" data-act="prev" ${S.cook?'':'disabled'}>Bước trước</button>
+ ${last?`<button class="btn" data-act="cookdone" ${evalR(r).miss.length?'disabled':''}>${ic('check')}Đã nấu</button>`:`<button class="btn" data-act="next">Bước tiếp ${ic('next')}</button>`}</div></div>`
+}
+const mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`
+function stopTimer(){ clearInterval(S.timer); S.timer=null }
+function toggleTimer(){
+ if(S.timer){stopTimer();$('tbtn').textContent='Tiếp tục';$('timer').classList.remove('run');return}
+ if(tLeft<=0) tLeft=(R.find(x=>x.id===S.detail).steps[S.cook][1]||0)*60
+ $('timer').classList.add('run');$('timer').classList.remove('done');$('tbtn').textContent='Dừng'
+ S.timer=setInterval(()=>{ tLeft=Math.max(0,tLeft-1); const c=$('clock'); if(!c){stopTimer();return} c.textContent=mmss(tLeft)
+  if(!tLeft){stopTimer();$('timer').classList.replace('run','done');c.textContent='Xong!';$('tbtn').textContent='Hẹn lại'} },1000)
+}
+
+/* ---------- 6. Thêm món của tôi ---------- */
+function vMine(){
+ const M=S.mine, countries=Object.values(GEO).flatMap(o=>Object.values(o).flat()).sort((a,b)=>a.localeCompare(b,'vi'))
+ return `<div class="top">${back_('Đóng','close')}<h1 style="font-size:24px;flex:1;margin-top:6px">Thêm món của tôi</h1></div>
+ <label class="field"><span>Tên món</span><input class="inp" id="mname" placeholder="Ví dụ: Canh bí đỏ của mẹ" value="${esc(M.name||'')}"></label>
+ <button class="photo" data-act="photo">${ic('camera')}<span>Thêm ảnh (tuỳ chọn)</span></button>
+ <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
+  <label class="field"><span>Nước</span><select class="inp" id="mcountry">${countries.map(c=>`<option ${c===(M.c||'Việt Nam')?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="field"><span>Thời gian (phút)</span><input class="inp" id="mtime" inputmode="numeric" value="${esc(M.t||'30')}"></label></div>
+ <h2>Nguyên liệu</h2>
+ ${M.ing.map(([n,req],k)=>`<div class="mi"><input data-mi="${k}" placeholder="Nguyên liệu ${k+1}" value="${esc(n)}" aria-label="Nguyên liệu ${k+1}"><button class="opt" data-mreq="${k}" aria-pressed="${!!req}">${req?'Bắt buộc':'Tuỳ chọn'}</button></div>`).join('')}
+ <button class="addrow" data-act="mading">${ic('plus')}Thêm nguyên liệu</button>
+ <p class="note">${ic('info')}<span>Chạm “Bắt buộc / Tuỳ chọn” để đổi. Món chỉ cần đủ nguyên liệu bắt buộc là được gợi ý.</span></p>
+ <h2>Các bước</h2>
+ ${M.steps.map((s,k)=>`<div class="mi"><span class="mute" style="min-width:16px">${k+1}</span><textarea class="inp" style="border:0" data-ms="${k}" rows="2" placeholder="Mô tả bước ${k+1}" aria-label="Bước ${k+1}">${esc(s)}</textarea></div>`).join('')}
+ <button class="addrow" data-act="madstep">${ic('plus')}Thêm bước</button>
+ <div class="foot sticky-foot"><button class="btn" data-act="savemine">Lưu món</button></div>`
+}
+function readMine(){ const M=S.mine
+ M.name=$('mname')?.value??M.name; M.c=$('mcountry')?.value??M.c; M.t=$('mtime')?.value??M.t
+ document.querySelectorAll('[data-mi]').forEach(i=>M.ing[i.dataset.mi][0]=i.value)
+ document.querySelectorAll('[data-ms]').forEach(i=>M.steps[i.dataset.ms]=i.value) }
+
+/* ---------- 7. Cài đặt ---------- */
+function vSettings(){
+ const s=S.set
+ return `<h1>Cài đặt</h1>
+ <h2>Nhắc hạn</h2>
+ <div class="row"><label for="stime">Giờ nhắc mỗi ngày</label><input type="time" id="stime" value="${s.time}" style="font-size:16px;height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:none"></div>
+ <div class="field" style="margin-top:14px"><span>Nhắc trước khi hết hạn</span><div class="seg">${[1,2,3].map(k=>`<button data-before="${k}" aria-pressed="${s.before===k}">${k} ngày</button>`).join('')}</div></div>
+ <h2>Món ăn</h2>
+ <div class="field" style="margin-top:6px"><span>Nguyên liệu không ăn</span><div class="chips wrap" style="margin-top:8px">${NOEAT.map(n=>`<button class="chip" data-noeat="${esc(n)}" aria-pressed="true">${esc(n)} ${ic('close')}</button>`).join('')}
+  <button class="chip" data-act="addnoeat">${ic('plus')}Thêm</button></div>
+  <p class="note">${ic('info')}<span>Chỉ là sở thích để ẩn món. Không dùng thay cho việc kiểm tra dị ứng.</span></p></div>
+ <div class="field"><span>Đơn vị đo</span><div class="seg"><button data-unit="met" aria-pressed="${s.unit==='met'}">Gam, ml</button><button data-unit="us" aria-pressed="${s.unit==='us'}">Ounce, cốc</button></div></div>
+ <label class="field"><span>Ngôn ngữ</span><select class="inp" id="slang">${['English','Tiếng Việt','日本語','한국어','Deutsch','Français','Español'].map(l=>`<option ${l===s.lang?'selected':''}>${l}</option>`).join('')}</select></label>
+ <h2>Dữ liệu</h2>
+ <div class="row"><button class="full" data-act="backup"><span>Sao lưu ra file</span>${ic('next')}</button></div>
+ <div class="row"><button class="full" data-act="restore"><span>Khôi phục từ file</span>${ic('next')}</button></div>
+ <p class="note">${ic('info')}<span>Kho và món của bạn chỉ lưu trên máy này. App không cần tài khoản.</span></p>
+ <h2>Quyền riêng tư</h2>
+ <div class="row"><button class="full" data-act="adprivacy"><span>Lựa chọn quyền riêng tư quảng cáo</span>${ic('next')}</button></div>
+ <p class="note" style="margin-top:22px">Hạn gợi ý dựa trên USDA FoodKeeper, chỉ là ước tính. Cook This First · phiên bản 1.0</p>`
+}
+after.settings=()=>{ $('stime').onchange=e=>S.set.time=e.target.value; $('slang').onchange=e=>{S.set.lang=e.target.value;snack(`Đã đổi sang ${e.target.value} (demo chỉ có tiếng Việt)`)} }
+
+const VIEWS={tonight:vTonight,notif:vNotif,pantry:vPantry,add:vAdd,recipes:vRecipes,detail:vDetail,cook:vCook,mine:vMine,settings:vSettings}
+
+/* ---------- thêm vào kho ---------- */
+function addToInv(names){
+ const wasEmpty=!INV.length||S.emptyMode
+ S.emptyMode=false
+ for(const n of names){ const o=S.add.get(n), c=CAT.find(x=>x[0]===n)||[n,'box','tl',7]
+  const d=o?o.d:c[3], est=o?o.est:true, ex=findInv(n)
+  if(ex){ex.lv=3;ex.d=d;ex.est=est} else INV.push(mk(n,c[1],c[2],3,d,est)) }
+ return wasEmpty
+}
+function afterAdd(n){
+ S.emptyMode=false
+ if(!S.notifAsked){ S.notifAsked=true
+  sheet(`<h3>Nhắc khi đồ sắp hết hạn?</h3><p class="mute" style="margin-top:8px">Mỗi ngày tối đa một thông báo lúc ${S.set.time}, gộp tất cả đồ sắp hết hạn. Bạn đổi giờ trong Cài đặt.</p>
+  <div class="foot"><button class="btn" data-act="permok">${ic('bell')}Cho phép nhắc</button><button class="btn ghost" data-act="permno">Để sau</button></div>`) }
+ snack(`Đã thêm ${n} thứ vào kho`)
+}
+
+/* ---------- sự kiện ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-act]'); if(!t)return
+ const d=t.dataset
+ if(d.jump) return jump(d.jump)
+ if(d.tab){S.hist=[];S.pick=S.scr==='tonight'?S.pick:null;S.fromNotif=false;return go(d.tab,false)}
+ if(t.closest('.front')?.dataset.moved) return
+ if(d.act==='shade'&&e.target===t) return closeLayer()
+ if(d.open){S.detail=+d.open;S.serv=null;return go('detail')}
+ if(d.pick){S.pick=S.pick===d.pick?null:d.pick;return render()}
+ if(d.quick){S.quick.has(d.quick)?S.quick.delete(d.quick):S.quick.add(d.quick);return render()}
+ if(d.ptab){S.ptab=d.ptab;return render()}
+ if(d.lvl){const i=INV.find(x=>x.id==d.lvl);i.lv=i.lv===1?3:i.lv-1;return render()}
+ if(d.edit) return openEdit(INV.find(x=>x.id==d.edit))
+ if(d.swact){const row=t.closest('.srow'),i=INV.find(x=>x.id==row.dataset.id),snap=JSON.parse(JSON.stringify(INV))
+  INV=INV.filter(x=>x!==i);render();window._undoInv=snap
+  return snack(`${esc(i.n)}: ${d.swact==='out'?'đã hết':'đã bỏ'}`,[['Hoàn tác','undoinv']])}
+ if(d.askok||d.asklow){const i=INV.find(x=>x.id==(d.askok||d.asklow));i.ask=0;if(d.asklow)i.lv=1;return render()}
+ if(d.ed!==undefined&&EDIT){EDIT.d+=+d.ed;return sheetRedraw()}
+ if(d.ep){EDIT.p=d.ep;if(d.ep!=='gv'&&EDIT.d===null){EDIT.d=7;EDIT.est=true}return sheetRedraw()}
+ if(d.er!==undefined){EDIT.rem=+d.er;return sheetRedraw()}
+ if(d.sel){ if(S.add.has(d.sel))S.add.delete(d.sel); else{const c=CAT.find(x=>x[0]===d.sel);S.add.set(d.sel,{d:c[3],est:true})} return render() }
+ if(d.unsel){S.add.delete(d.unsel);return render()}
+ if(d.plus){const o=S.add.get(d.plus);o.d+=+d.n;return render()}
+ if(d.qf){const F=S.F;if(d.qf==='t20')F.t=F.t===20?0:20;else F[d.qf]=!F[d.qf];return render()}
+ if(d.geo){const F=S.F,k=d.geo,v=d.v
+  if(k==='ct'){F.ct=F.ct===v?null:v;F.rg=null;F.c=null} else if(k==='rg'){F.rg=F.rg===v?null:v;F.c=null} else F.c=F.c===v?null:v
+  return sheetRedraw()}
+ if(d.ft!==undefined){S.F.t=+d.ft;return sheetRedraw()}
+ if(d.fs){S.F[d.fs]=!S.F[d.fs];return sheetRedraw()}
+ if(d.fav){const id=+d.fav;FAV.has(id)?FAV.delete(id):FAV.add(id);return render()}
+ if(d.serv){const r=R.find(x=>x.id===S.detail);S.serv=Math.min(12,Math.max(1,(S.serv||r.sv)+ +d.serv));return render()}
+ if(d.mreq){readMine();const g=S.mine.ing[d.mreq];g[1]=g[1]?0:1;return render()}
+ if(d.before){S.set.before=+d.before;return render()}
+ if(d.unit){S.set.unit=d.unit;return render()}
+ if(d.noeat){NOEAT=NOEAT.filter(x=>x!==d.noeat);return render()}
+ if(d.adj){const i=INV.find(x=>x.id==d.adj);if(i){i.lv=i.lv===1?3:i.lv-1}return sheetRedraw()}
+ switch(d.act){
+  case 'back': return back()
+  case 'add': S.add=new Map();S.addQ='';return go('add')
+  case 'unpick': S.pick=null;return render()
+  case 'quickadd': { S.add=new Map([...S.quick].map(n=>{const c=CAT.find(x=>x[0]===n);return[n,{d:c[3],est:true}]}))
+   const n=S.quick.size; addToInv([...S.quick]); S.quick=new Set(); S.add=new Map(); render(); return afterAdd(n) }
+  case 'doadd': { const names=[...S.add.keys()]; addToInv(names); S.add=new Map(); S.addQ=''
+   const prev=S.hist.pop(); go(prev==='tonight'?'tonight':'pantry',false); return afterAdd(names.length) }
+  case 'custom': { const n=S.addQ.trim(); CAT.unshift([n,'box','tl',7]); S.add.set(n,{d:7,est:true}); S.addQ=''; render(); return snack(`Đã tạo “${esc(n)}”, hạn mặc định 7 ngày`) }
+  case 'saveedit': { const i=INV.find(x=>x.id===EDIT.id); Object.assign(i,{d:EDIT.p==='gv'?null:EDIT.d,est:EDIT.est,p:EDIT.p,rem:EDIT.rem}); S.ptab=EDIT.p; closeLayer(); render(); return snack('Đã lưu '+esc(i.n)) }
+  case 'filter': return openFilter()
+  case 'clearf': S.F={ct:null,rg:null,c:null,t:0,veg:false,mine:false,fav:false};return sheetRedraw()
+  case 'cleargeo': S.F.ct=S.F.rg=S.F.c=null;return render()
+  case 'applyf': closeLayer();return render()
+  case 'mine': S.mine={ing:[['',1],['',0]],steps:['','']};return go('mine')
+  case 'cook': S.cook=0;stopTimer();return go('cook')
+  case 'prev': stopTimer();S.cook--;return render()
+  case 'next': stopTimer();S.cook++;return render()
+  case 'timer': return toggleTimer()
+  case 'cooked': return doCooked()
+  case 'cookdone': stopTimer();S.hist.pop();S.scr='detail';render();return doCooked()
+  case 'undo': if(HIST){INV=HIST.inv;COOKED=HIST.cooked;HIST=null;render();document.querySelector('.snack')?.remove();snack('Đã hoàn tác, kho như cũ')} return
+  case 'undoinv': if(window._undoInv){INV=window._undoInv;window._undoInv=null;render();document.querySelector('.snack')?.remove()} return
+  case 'adjust': { document.querySelector('.snack')?.remove(); if(!HIST)return
+   const draw=()=>sheet(`<h3>Chỉnh lượng đã trừ</h3><p class="mute small" style="margin-top:6px">Chạm thanh mức để đổi. Đồ về 0 đã được xoá khỏi kho.</p>
+    ${HIST.changed.map(n=>{const i=findInv(n);return i?`<div class="row"><span>${esc(n)}</span><button class="lvl" data-adj="${i.id}" data-l="${i.lv}"><span class="bars">${[1,2,3].map(k=>`<i class="${k<=i.lv?'on':''}"></i>`).join('')}</span>${LV[i.lv]}</button></div>`
+     :`<div class="row"><span>${esc(n)}</span><span class="mute small">Đã hết</span></div>`}).join('')}
+    <div class="foot"><button class="btn" data-act="adjdone">Xong</button></div>`,draw); return draw() }
+  case 'adjdone': closeLayer();return render()
+  case 'opennotif': { const e2=INV.filter(i=>i.d!==null&&i.d>=0).sort((a,b)=>a.d-b.d)[0]; S.pick=e2?.n||null; S.fromNotif=true; S.hist=[]; jumpKey='tonight'; drawJump(); return go('tonight',false) }
+  case 'savemine': { readMine(); const M=S.mine, ings=M.ing.filter(g=>g[0].trim())
+   if(!M.name?.trim()){ $('mname').focus(); return snack('Hãy nhập tên món') }
+   R.push({id:100+R.length,n:M.name.trim(),c:M.c||'Việt Nam',t:+M.t||30,sv:2,veg:0,hue:R.length%5,mine:1,ing:ings.map(g=>[g[0].trim(),1,'phần',g[1],1]),steps:M.steps.filter(s=>s.trim()).map(s=>[s.trim()])})
+   S.F={ct:null,rg:null,c:null,t:0,veg:false,mine:true,fav:false}; S.q=''; S.hist=[]; go('recipes',false); return snack('Đã lưu món. Món sẽ được gợi ý như món có sẵn.') }
+  case 'mading': readMine();S.mine.ing.push(['',1]);return render()
+  case 'madstep': readMine();S.mine.steps.push('');return render()
+  case 'photo': return snack('Mở thư viện ảnh hoặc máy ảnh (demo)')
+  case 'permok': closeLayer();return snack('Đã bật nhắc hạn lúc '+S.set.time)
+  case 'permno': return closeLayer()
+  case 'addnoeat': { const n=['Đậu phộng','Nấm','Hành tây','Hải sản'].find(x=>!NOEAT.includes(x)); if(n)NOEAT.push(n); return render() }
+  case 'backup': return snack('Đã tạo file sao lưu, chọn nơi lưu (demo)')
+  case 'restore': return snack('Chọn file sao lưu để khôi phục (demo)')
+  case 'adprivacy': return snack('Mở biểu mẫu đồng ý quảng cáo (demo)')
+ }
+})
+document.addEventListener('change',e=>{
+ const t=e.target
+ if(t.dataset.adate!==undefined&&t.value){const o=S.add.get(t.dataset.adate);o.d=fromIso(t.value);o.est=false;render()}
+ if(t.dataset.edate!==undefined&&t.value&&EDIT){EDIT.d=fromIso(t.value);EDIT.est=false;sheetRedraw()}
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('layer').innerHTML)closeLayer()})
+drawJump(); render()
+</script>
+</body>
+</html>
