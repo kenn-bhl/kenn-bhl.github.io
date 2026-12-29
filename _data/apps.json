@@ -129,6 +129,20 @@
       "position": 140
     },
     {
+      "id": "got-it-gone",
+      "group": "Life",
+      "name": "Got It, Gone",
+      "shortDescription": "A shopping list that clears what you’ve bought and brings it back when you need it again.",
+      "age": "13+",
+      "logo": "https://placehold.co/512x512?text=logo.png",
+      "main": "https://placehold.co/1200x800?text=main.png",
+      "landing": "got-it-gone/",
+      "languages": ["en", "vi", "fr", "es", "de", "ja", "ko"],
+      "appStoreUrl": "coming_soon",
+      "googlePlayUrl": "coming_soon",
+      "position": 145
+    },
+    {
       "id": "subsum",
       "group": "Life",
       "name": "Subsum",
