@@ -143,6 +143,20 @@
       "position": 145
     },
     {
+      "id": "back-by-six",
+      "group": "Life",
+      "name": "Back by Six",
+      "shortDescription": "Set the time you need to be home and get an alert when it’s time to turn back.",
+      "age": "13+",
+      "logo": "https://placehold.co/512x512?text=logo.png",
+      "main": "https://placehold.co/1200x800?text=main.png",
+      "landing": "back-by-six/",
+      "languages": ["en", "vi", "fr", "es", "de", "ja", "ko"],
+      "appStoreUrl": "coming_soon",
+      "googlePlayUrl": "coming_soon",
+      "position": 147
+    },
+    {
       "id": "subsum",
       "group": "Life",
       "name": "Subsum",
