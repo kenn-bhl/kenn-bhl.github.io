@@ -27,7 +27,7 @@ Fields per app:
 Apps are split by `group`, sorted by `position` within each:
 1. **App grid** (`<div class="app-grid" id="education">`): one `<article class="app-card">` per `Education` app.
 2. **"Find something that fits your life."** (`<div class="story-row" id="lifestyle">`): one `<article class="story">` per `Life` app.
-3. **Footer** columns "Education" and "Lifestyle", on every page: one link per app that has a `landing` page; apps without one are left out.
+3. **Footer** columns "Education" and "Lifestyle", on every page: one link per app that has a `landing` page; apps without one are left out. The Lifestyle list flows into up to 3 columns by CSS (2 on phones, both lists), so adding apps needs no layout change.
 
 Rules:
 - Copy the markup of an existing card exactly; change only the data.
