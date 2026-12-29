@@ -115,6 +115,20 @@
       "position": 130
     },
     {
+      "id": "cook-this-first",
+      "group": "Life",
+      "name": "Cook This First",
+      "shortDescription": "See what you can cook tonight with the food you have, starting with what’s about to expire.",
+      "age": "13+",
+      "logo": "cook-this-first/logo.png",
+      "main": "https://placehold.co/1200x800?text=main.png",
+      "landing": "cook-this-first/",
+      "languages": ["en", "vi", "fr", "es", "de", "ja", "ko"],
+      "appStoreUrl": "coming_soon",
+      "googlePlayUrl": "coming_soon",
+      "position": 140
+    },
+    {
       "id": "subsum",
       "group": "Life",
       "name": "Subsum",
