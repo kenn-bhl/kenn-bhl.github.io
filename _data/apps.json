@@ -46,19 +46,6 @@
       "position": 150
     },
     {
-      "id": "new-word-learning",
-      "group": "Education",
-      "name": "New Word Learning",
-      "shortDescription": "Learn new words with pictures, audio and spelling games.",
-      "age": "All ages",
-      "logo": "https://placehold.co/128x128",
-      "main": "https://placehold.co/600x400",
-      "appStoreUrl": "coming_soon",
-      "googlePlayUrl": "coming_soon",
-      "special_available": "",
-      "position": 300
-    },
-    {
       "id": "daily-task",
       "group": "Life",
       "name": "Daily Task",
@@ -103,7 +90,7 @@
     {
       "id": "fair-spin",
       "group": "Life",
-      "name": "Fair spin",
+      "name": "Funny Spin",
       "shortDescription": "Make a wheel, add your options and spin to decide, with equal chances or odds you set yourself.",
       "age": "13+",
       "logo": "fair-spin/logo.png",
@@ -155,18 +142,6 @@
       "appStoreUrl": "coming_soon",
       "googlePlayUrl": "coming_soon",
       "position": 147
-    },
-    {
-      "id": "subsum",
-      "group": "Life",
-      "name": "Subsum",
-      "shortDescription": "How much do you really spend on subscriptions? Find out at a glance.",
-      "age": "18+",
-      "logo": "subsum/logo.png",
-      "main": "subsum/main.png",
-      "appStoreUrl": "coming_soon",
-      "googlePlayUrl": "coming_soon",
-      "position": 300
     },
     {
       "id": "lay-so-mega",
